@@ -1,0 +1,14 @@
+# CropCast Local Offline ML Training Requirements
+# Tuned for NVIDIA GeForce RTX 4050 Laptop GPU (6 GB VRAM), Python 3.12
+#
+# Install PyTorch WITH CUDA once while online so training runs 100% offline on GPU:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+# Then install the remaining packages:
+#   pip install -r requirements.txt
+
+scikit-learn>=1.5.0,<2.0.0
+matplotlib>=3.9.0,<4.0.0
+numpy>=2.0.0,<3.0.0
+Pillow>=10.4.0,<12.0.0
+opencv-python-headless>=4.10.0,<5.0.0
+tqdm>=4.66.0,<5.0.0

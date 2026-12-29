@@ -1,0 +1,6 @@
+image_path,crop_type,plot_id,stage,lodging,captured_date,expert_verified
+raw/wheat/plot_01/week_01.jpg,wheat,bhopal_w01,growing,0,2026-12-01,true
+raw/wheat/plot_01/week_05.jpg,wheat,bhopal_w01,nearly_ready,0,2026-12-29,true
+raw/wheat/plot_02/week_12.jpg,wheat,bhopal_w02,ready,1,2027-02-15,true
+raw/corn/plot_03/week_04.jpg,corn,sehore_c03,growing,0,2026-08-02,true
+raw/pulses/plot_04/week_10.jpg,pulses,vidisha_p04,ready,0,2027-01-20,true

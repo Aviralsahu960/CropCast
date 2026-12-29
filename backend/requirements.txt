@@ -1,0 +1,25 @@
+# Core API & config
+fastapi>=0.115.0,<1.0.0
+uvicorn[standard]>=0.30.0,<1.0.0
+pydantic>=2.9.0,<3.0.0
+pydantic-settings>=2.5.0,<3.0.0
+python-dotenv>=1.0.1,<2.0.0
+
+# Database (PostgreSQL / Supabase + local SQLite fallback)
+sqlalchemy>=2.0.35,<3.0.0
+psycopg[binary]>=3.2.0,<4.0.0
+
+# HTTP client (Supabase Storage REST API & Open-Meteo API)
+httpx>=0.27.0,<1.0.0
+
+# Auth & file uploads
+PyJWT>=2.9.0,<3.0.0
+python-multipart>=0.0.12,<1.0.0
+
+# Image processing & compression (Phase 3)
+opencv-python-headless>=4.10.0
+numpy>=2.0.0
+Pillow>=10.4.0
+
+# Testing
+pytest>=8.3.0,<9.0.0

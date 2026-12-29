@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Environment & secrets
+.env
+.env.local
+*.keystore
+*.jks
+key.properties
+
+# Local dev databases & uploads
+*.db
+*.sqlite
+*.sqlite3
+backend/local_uploads/
+
+# ML datasets & checkpoints (keep large binaries out of git)
+ml/data/raw/
+ml/data/processed/
+ml/checkpoints/
+ml/runs/
+*.pt
+*.pth
+*.onnx
+*.tflite
+
+# Flutter / Android
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/build/
+mobile/android/.gradle/
+mobile/android/local.properties
+*.apk
+*.aab
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

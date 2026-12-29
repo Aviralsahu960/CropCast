@@ -1,0 +1,11 @@
+case_id,crop_type,crop_stage,stage_confidence,farmer_confirmed_mature,lodging_detected,precip_mm,wind_kmh,gust_kmh,weather_code,expert_expected_action,expert_notes
+C01,wheat,growing,0.91,,false,2.0,12.0,18.0,1,monitor,Normal clear weather during vegetative growth
+C02,wheat,growing,0.89,,false,28.0,45.0,60.0,95,protect_field,Severe storm risk while crop is growing
+C03,wheat,nearly_ready,0.84,,false,14.0,18.0,26.0,63,wait_check_drainage,Rain approaching before harvest readiness
+C04,wheat,nearly_ready,0.86,,false,0.0,10.0,15.0,1,wait_recheck,Dry forecast near maturity
+C05,wheat,ready,0.92,false,false,16.0,20.0,28.0,63,wait_test_maturity,Farmer marked grain not yet mature
+C06,wheat,ready,0.93,true,false,18.0,22.0,32.0,63,harvest_promptly,Mature wheat facing incoming rain
+C07,wheat,ready,0.90,true,false,0.0,10.0,16.0,1,plan_harvest,Mature wheat with clear 5-day forecast
+C08,pulses,ready,0.88,true,false,9.5,14.0,22.0,61,harvest_promptly,Mature pulses sensitive to 8mm rain threshold
+C09,corn,ready,0.87,true,true,0.0,35.0,42.0,3,harvest_promptly,Strong wind with lodging risk on mature maize
+C10,pulses,ready,0.48,true,false,0.0,8.0,12.0,1,retake_or_expert,Low confidence prediction must ask for retake

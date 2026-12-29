@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "rule_version": "rules-v1.0",
+    "reviewed_by_expert": false,
+    "notice": "These are starting prototype thresholds for CropCast v1. Weather and confidence thresholds must be reviewed and approved by an agriculture expert before field use."
+  },
+  "confidence": {
+    "min_stage_confidence": 0.65,
+    "high_confidence_threshold": 0.82
+  },
+  "crops": {
+    "wheat": {
+      "display_name_en": "Wheat",
+      "display_name_hi": "गेहूं",
+      "aliases": ["wheat", "gehu", "gehun"],
+      "typical_cycle_days": 125,
+      "thresholds": {
+        "rain_mm_warning": 10.0,
+        "rain_mm_critical": 25.0,
+        "wind_kmh_warning": 28.0,
+        "wind_kmh_critical": 42.0,
+        "storm_gust_kmh": 50.0,
+        "heat_c_warning": 36.0,
+        "hail_wmo_codes": [96, 99],
+        "storm_wmo_codes": [95, 96, 99]
+      },
+      "stage_notes_en": "Late rain or strong wind increases lodging and grain shattering risk.",
+      "stage_notes_hi": "अंतिम चरण में बारिश या तेज़ हवा से फसल गिरने और दाने झड़ने का जोखिम बढ़ता है।"
+    },
+    "corn": {
+      "display_name_en": "Corn (Maize)",
+      "display_name_hi": "मक्का",
+      "aliases": ["corn", "maize", "makka"],
+      "typical_cycle_days": 105,
+      "thresholds": {
+        "rain_mm_warning": 15.0,
+        "rain_mm_critical": 35.0,
+        "wind_kmh_warning": 30.0,
+        "wind_kmh_critical": 45.0,
+        "storm_gust_kmh": 52.0,
+        "heat_c_warning": 38.0,
+        "hail_wmo_codes": [96, 99],
+        "storm_wmo_codes": [95, 96, 99]
+      },
+      "stage_notes_en": "Strong winds can lodge tall maize stalks; wet cobs near harvest raise mould risk.",
+      "stage_notes_hi": "तेज़ हवा से लंबी मक्का की फसल गिर सकती है; कटाई के समय नमी से फफूंदी का जोखिम होता है।"
+    },
+    "pulses": {
+      "display_name_en": "Pulses",
+      "display_name_hi": "दलहन (दालें)",
+      "aliases": ["pulses", "pulse", "dalhan", "gram", "chana", "chickpea", "lentil", "masoor", "moong", "urad", "tur", "arhar", "pigeon pea"],
+      "typical_cycle_days": 100,
+      "thresholds": {
+        "rain_mm_warning": 8.0,
+        "rain_mm_critical": 20.0,
+        "wind_kmh_warning": 25.0,
+        "wind_kmh_critical": 38.0,
+        "storm_gust_kmh": 45.0,
+        "heat_c_warning": 36.0,
+        "hail_wmo_codes": [96, 99],
+        "storm_wmo_codes": [95, 96, 99]
+      },
+      "stage_notes_en": "Mature pulse pods split easily in rain or hail, causing direct yield loss.",
+      "stage_notes_hi": "पकी हुई दलहन की फलियां बारिश या ओलों में आसानी से फट जाती हैं, जिससे उपज का नुकसान होता है।"
+    },
+    "default": {
+      "display_name_en": "General Crop",
+      "display_name_hi": "सामान्य फसल",
+      "aliases": [],
+      "typical_cycle_days": 110,
+      "thresholds": {
+        "rain_mm_warning": 12.0,
+        "rain_mm_critical": 28.0,
+        "wind_kmh_warning": 28.0,
+        "wind_kmh_critical": 42.0,
+        "storm_gust_kmh": 50.0,
+        "heat_c_warning": 37.0,
+        "hail_wmo_codes": [96, 99],
+        "storm_wmo_codes": [95, 96, 99]
+      },
+      "stage_notes_en": "Default starting thresholds applied until crop-specific rules are reviewed.",
+      "stage_notes_hi": "फसल-विशेष नियम स्वीकृत होने तक सामान्य शुरुआती मानक लागू हैं।"
+    }
+  }
+}
