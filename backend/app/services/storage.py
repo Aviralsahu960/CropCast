@@ -85,10 +85,11 @@ class SupabaseStorageAdapter:
         self.base_url = supabase_url.rstrip("/")
         self.bucket = bucket
         self.default_signed_seconds = default_signed_seconds
-        self.headers = {
-            "Authorization": f"Bearer {service_role_key}",
-            "apikey": service_role_key,
-        }
+        # New Supabase `sb_secret_...` keys are non-JWTs and belong only in `apikey`.
+        # Legacy JWT `service_role` keys (`eyJ...`) use both `apikey` and `Authorization: Bearer`.
+        self.headers = {"apikey": service_role_key}
+        if not service_role_key.startswith("sb_"):
+            self.headers["Authorization"] = f"Bearer {service_role_key}"
 
     def upload_bytes(self, storage_key: str, data: bytes, content_type: str = "image/jpeg") -> str:
         key_clean = storage_key.lstrip("/")
