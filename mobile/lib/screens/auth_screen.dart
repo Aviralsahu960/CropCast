@@ -56,7 +56,7 @@ class _AuthScreenState extends State<AuthScreen> {
         data = await widget.api.register(
           fullName: _nameCtrl.text.trim(),
           email: looksLikeEmail ? rawId : (_emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim()),
-          phone: looksLikeEmail ? null : rawId,
+          phone: (looksLikeEmail || rawId.isEmpty) ? null : rawId,
           password: _passwordCtrl.text,
           lang: widget.lang,
         );
@@ -86,6 +86,38 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  Future<void> _openServerSettingsDialog() async {
+    final s = AppStrings(widget.lang);
+    final current = await widget.cache.getServerUrl();
+    final ctrl = TextEditingController(text: current);
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(s.serverUrl),
+        content: TextField(
+          controller: ctrl,
+          keyboardType: TextInputType.url,
+          decoration: const InputDecoration(
+            hintText: 'http://192.168.1.10:8000',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.cancel)),
+          FilledButton(
+            onPressed: () async {
+              await widget.cache.setServerUrl(ctrl.text);
+              if (ctx.mounted) Navigator.pop(ctx);
+            },
+            child: Text(s.save),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(widget.lang);
@@ -93,6 +125,11 @@ class _AuthScreenState extends State<AuthScreen> {
       appBar: AppBar(
         title: Text(s.appName),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.settings_ethernet),
+            tooltip: s.serverUrl,
+            onPressed: _openServerSettingsDialog,
+          ),
           TextButton(
             onPressed: widget.onToggleLang,
             child: Text(s.toggleLangLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
