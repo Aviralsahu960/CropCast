@@ -192,6 +192,45 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
         ],
         if (card != null) ...[
           const SizedBox(height: 14),
+          if (_latestAdvisory?['disease_check'] is Map &&
+              (_latestAdvisory!['disease_check'] as Map)['model_status'] == 'trained') ...[
+            Builder(builder: (_) {
+              final d = _latestAdvisory!['disease_check'] as Map<String, dynamic>;
+              final isHealthy = d['healthy'] == true;
+              return Card(
+                color: isHealthy ? const Color(0xFFEAF3EC) : const Color(0xFFFFEBEE),
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            isHealthy ? Icons.check_circle : Icons.biotech_rounded,
+                            color: isHealthy ? const Color(0xFF144B27) : Colors.red.shade700,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              (isHi ? d['label_hi'] : d['label_en']).toString(),
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                            ),
+                          ),
+                          Text('${(((d['confidence'] as num?) ?? 0) * 100).round()}%'),
+                        ],
+                      ),
+                      if ((isHi ? d['advice_hi'] : d['advice_en']) != null) ...[
+                        const SizedBox(height: 6),
+                        Text((isHi ? d['advice_hi'] : d['advice_en']).toString(), style: const TextStyle(fontSize: 13)),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
           Card(
             elevation: 2,
             child: Padding(

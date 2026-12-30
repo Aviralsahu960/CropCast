@@ -1,0 +1,178 @@
+{
+  "corn___blight": {
+    "crop": "corn",
+    "healthy": false,
+    "label_en": "Corn — Northern Leaf Blight",
+    "label_hi": "मक्का — पत्ती झुलसा रोग (ब्लाइट)",
+    "advice_en": "Remove heavily blighted lower leaves if feasible, avoid overhead irrigation late in the day, and consult a local KVK/expert on fungicide options.",
+    "advice_hi": "अधिक प्रभावित निचली पत्तियों पर ध्यान दें, शाम को ऊपर से सिंचाई से बचें और फफूंदनाशक के लिए स्थानीय कृषि विशेषज्ञ/KVK से सलाह लें।"
+  },
+  "corn___common_rust": {
+    "crop": "corn",
+    "healthy": false,
+    "label_en": "Corn — Common Rust",
+    "label_hi": "मक्का — सामान्य रतुआ (रस्ट) रोग",
+    "advice_en": "Inspect the crop for reddish-brown pustules spreading quickly in cool humid weather; consult your local KVK for approved treatment.",
+    "advice_hi": "ठंडे व नमी वाले मौसम में लाल-भूरे धब्बे तेजी से बढ़ सकते हैं; उचित उपचार के लिए स्थानीय KVK/विशेषज्ञ से संपर्क करें।"
+  },
+  "corn___gray_leaf_spot": {
+    "crop": "corn",
+    "healthy": false,
+    "label_en": "Corn — Gray Leaf Spot",
+    "label_hi": "मक्का — धूसर पत्ती धब्बा रोग",
+    "advice_en": "Improve airflow/drainage and rotate crops next season. Consult a local agriculture expert if lesions spread above the ear leaf.",
+    "advice_hi": "खेत में हवा व जल निकासी बेहतर रखें और अगले सीज़न फसल चक्र अपनाएं। धब्बे फैलने पर कृषि विशेषज्ञ से सलाह लें।"
+  },
+  "corn___healthy": {
+    "crop": "corn",
+    "healthy": true,
+    "label_en": "Corn — Healthy",
+    "label_hi": "मक्का — स्वस्थ फसल",
+    "advice_en": "No visible leaf disease detected. Keep monitoring weekly and follow weather alerts.",
+    "advice_hi": "पत्तियों में कोई स्पष्ट रोग नहीं दिखा। हर सप्ताह निगरानी जारी रखें और मौसम अलर्ट देखें।"
+  },
+  "pulses___angular_leaf_spot": {
+    "crop": "pulses",
+    "healthy": false,
+    "label_en": "Pulses — Angular Leaf Spot",
+    "label_hi": "दलहन — कोणीय पत्ती धब्बा रोग",
+    "advice_en": "Avoid walking through wet plants (spreads disease) and consult KVK on resistant seed or fungicide advice.",
+    "advice_hi": "गीली फसल में अनावश्यक आने-जाने से बचें और उचित उपचार के लिए कृषि विज्ञान केंद्र (KVK) से सलाह लें।"
+  },
+  "pulses___bean_rust": {
+    "crop": "pulses",
+    "healthy": false,
+    "label_en": "Pulses — Rust",
+    "label_hi": "दलहन — रतुआ (रस्ट) रोग",
+    "advice_en": "Watch for orange-brown powder spots on leaves; check with your local expert before flowering/pod fill worsens.",
+    "advice_hi": "पत्तियों पर नारंगी-भूरे पाउडर जैसे धब्बों पर नज़र रखें; फली भरने से पहले विशेषज्ञ से सलाह लें।"
+  },
+  "pulses___healthy": {
+    "crop": "pulses",
+    "healthy": true,
+    "label_en": "Pulses — Healthy",
+    "label_hi": "दलहन — स्वस्थ फसल",
+    "advice_en": "No visible leaf disease detected. Watch closely for rain/hail near pod maturity.",
+    "advice_hi": "पत्तियों में कोई स्पष्ट रोग नहीं दिखा। फली पकते समय बारिश और ओलों पर नज़र रखें।"
+  },
+  "wheat___aphid": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Aphid Pest",
+    "label_hi": "गेहूं — माहू (एफिड) कीट",
+    "advice_en": "Check earheads for clusters of tiny soft insects; consult KVK before spraying to protect beneficial insects.",
+    "advice_hi": "बालियों पर छोटे कीटों के समूह की जाँच करें; मित्र कीटों को बचाने के लिए छिड़काव से पहले KVK से सलाह लें।"
+  },
+  "wheat___black_rust": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Black (Stem) Rust",
+    "label_hi": "गेहूं — काला (तना) रतुआ रोग",
+    "advice_en": "Serious fungal disease — isolate observations and contact your local KVK/agriculture officer immediately for confirmation.",
+    "advice_hi": "गंभीर फफूंद रोग — तुरंत पुष्टि और नियंत्रण के लिए स्थानीय कृषि अधिकारी या KVK से संपर्क करें।"
+  },
+  "wheat___blast": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Blast",
+    "label_hi": "गेहूं — ब्लास्ट रोग",
+    "advice_en": "Watch for bleached/dried spikes; seek urgent verification from an agriculture expert.",
+    "advice_hi": "सफेद या सूखी बालियों पर नज़र रखें और तुरंत कृषि विशेषज्ञ से जाँच करवाएं।"
+  },
+  "wheat___brown_rust": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Brown (Leaf) Rust",
+    "label_hi": "गेहूं — भूरा (पत्ती) रतुआ रोग",
+    "advice_en": "Monitor warm humid days closely and check recommended fungicide options with KVK.",
+    "advice_hi": "गर्म और नमी वाले दिनों में निगरानी रखें तथा उचित फफूंदनाशक के लिए KVK से सलाह लें।"
+  },
+  "wheat___common_root_rot": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Common Root Rot",
+    "label_hi": "गेहूं — जड़ सड़न रोग",
+    "advice_en": "Avoid waterlogging, check lower stem bases, and consider crop rotation with pulses next season.",
+    "advice_hi": "जलभराव से बचें, तने के निचले हिस्से की जाँच करें और अगले सीज़न दलहन के साथ फसल चक्र अपनाएं।"
+  },
+  "wheat___fusarium_head_blight": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Fusarium Head Blight",
+    "label_hi": "गेहूं — बाली झुलसा (फ्यूजेरियम)",
+    "advice_en": "Avoid storing visibly affected grain wet; dry thoroughly and consult KVK for safe handling.",
+    "advice_hi": "प्रभावित दानों को गीला न रखें; अच्छी तरह सुखाएं और सुरक्षित उपयोग/भंडारण हेतु KVK से पूछें।"
+  },
+  "wheat___healthy": {
+    "crop": "wheat",
+    "healthy": true,
+    "label_en": "Wheat — Healthy",
+    "label_hi": "गेहूं — स्वस्थ फसल",
+    "advice_en": "No visible disease or pest detected. Keep tracking growth and 5-day weather forecasts.",
+    "advice_hi": "कोई स्पष्ट रोग या कीट नहीं दिखा। विकास और 5-दिन के मौसम पूर्वानुमान की निगरानी जारी रखें।"
+  },
+  "wheat___leaf_blight": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Leaf Blight",
+    "label_hi": "गेहूं — पत्ती झुलसा रोग",
+    "advice_en": "Maintain balanced nutrition and consult KVK if brown lesions spread across upper leaves.",
+    "advice_hi": "संतुलित पोषण रखें और ऊपरी पत्तियों पर धब्बे बढ़ने पर KVK से सलाह लें।"
+  },
+  "wheat___mildew": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Powdery Mildew",
+    "label_hi": "गेहूं — चूर्णिल आसिता (पाउडरी मिल्ड्यू)",
+    "advice_en": "White powdery patches spread in cool humid shade. Avoid excess nitrogen and consult an expert.",
+    "advice_hi": "ठंडी व नमी वाली जगहों पर सफेद पाउडर जैसे धब्बे बढ़ते हैं। अधिक नाइट्रोजन से बचें और विशेषज्ञ से पूछें।"
+  },
+  "wheat___mite": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Mite Pest",
+    "label_hi": "गेहूं — माइट (घुन) कीट",
+    "advice_en": "Inspect dry dusty patches and leaf yellowing closely; confirm pest count with a local expert.",
+    "advice_hi": "सूखे व पीले पड़ते हिस्सों की नज़दीक से जाँच करें और नियंत्रण हेतु स्थानीय विशेषज्ञ से सलाह लें।"
+  },
+  "wheat___septoria": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Septoria Leaf Blotch",
+    "label_hi": "गेहूं — सेप्टोरिया पत्ती धब्बा रोग",
+    "advice_en": "Spreads during prolonged rain/splashing. Monitor upper canopy and consult KVK.",
+    "advice_hi": "लगातार बारिश से यह तेजी से फैलता है। ऊपरी पत्तियों की निगरानी रखें और KVK से सलाह लें।"
+  },
+  "wheat___smut": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Smut",
+    "label_hi": "गेहूं — कंडुवा (स्मट) रोग",
+    "advice_en": "Remove affected black-powder earheads carefully in a closed bag to prevent spore spread, and use treated seed next season.",
+    "advice_hi": "काले पाउडर वाली बालियों को सावधानी से थैली में बंद करके हटाएं ताकि रोग न फैले, और अगली बार उपचारित बीज बोएं।"
+  },
+  "wheat___stem_fly": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Stem Fly",
+    "label_hi": "गेहूं — तना मक्खी कीट",
+    "advice_en": "Check wilting central shoots early and consult your local agriculture officer for management.",
+    "advice_hi": "मुरझाती बीच की पत्तियों की जाँच करें और प्रबंधन के लिए स्थानीय कृषि अधिकारी से संपर्क करें।"
+  },
+  "wheat___stripe_rust": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Yellow / Stripe Rust",
+    "label_hi": "गेहूं — पीला (धारीदार) रतुआ रोग",
+    "advice_en": "Yellow stripes spread fast in cool weather. Contact your local KVK/agriculture expert promptly for confirmation and advice.",
+    "advice_hi": "ठंडे मौसम में पीली धारियाँ बहुत तेजी से फैलती हैं। तुरंत पुष्टि और सलाह के लिए स्थानीय KVK/विशेषज्ञ से संपर्क करें।"
+  },
+  "wheat___tan_spot": {
+    "crop": "wheat",
+    "healthy": false,
+    "label_en": "Wheat — Tan Spot",
+    "label_hi": "गेहूं — टैन स्पॉट (भूरे धब्बे) रोग",
+    "advice_en": "Residue management and crop rotation reduce recurrence; check with KVK if spreading rapidly.",
+    "advice_hi": "फसल अवशेष प्रबंधन और फसल चक्र से यह कम होता है; तेजी से फैलने पर KVK से सलाह लें।"
+  }
+}

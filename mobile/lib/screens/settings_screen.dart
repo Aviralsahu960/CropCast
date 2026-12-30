@@ -85,57 +85,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final s = AppStrings(widget.lang);
-    return Scaffold(
-      appBar: AppBar(title: Text(s.settings)),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.language),
-              title: Text(s.language),
-              trailing: FilledButton.tonal(
-                onPressed: widget.onToggleLang,
-                child: Text(s.toggleLangLabel),
-              ),
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Card(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          child: ListTile(
+            leading: const Icon(Icons.language, color: Color(0xFF144B27)),
+            title: Text(s.language, style: const TextStyle(fontWeight: FontWeight.bold)),
+            trailing: FilledButton.tonal(
+              onPressed: widget.onToggleLang,
+              child: Text(s.toggleLangLabel),
             ),
           ),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(
-                    controller: _serverCtrl,
-                    decoration: InputDecoration(
-                      labelText: s.serverUrl,
-                      hintText: 'http://192.168.1.10:8000',
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton(onPressed: _saveServer, child: Text(s.saveServer)),
-                ],
+        ),
+        const SizedBox(height: 12),
+        Card(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+          child: ExpansionTile(
+            leading: const Icon(Icons.developer_mode_rounded, color: Colors.grey),
+            title: Text(s.advancedDev),
+            subtitle: Text(s.advancedDevHint, style: const TextStyle(fontSize: 12)),
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            children: [
+              TextField(
+                controller: _serverCtrl,
+                decoration: InputDecoration(
+                  labelText: s.serverUrl,
+                  hintText: 'https://your-backend-url',
+                  border: const OutlineInputBorder(),
+                ),
               ),
-            ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton(onPressed: _saveServer, child: Text(s.saveServer)),
+              ),
+            ],
           ),
-          const SizedBox(height: 20),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _signOut,
-            icon: const Icon(Icons.logout),
-            label: Text(s.signOut),
-          ),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            onPressed: _busy ? null : _deleteAccount,
-            icon: const Icon(Icons.delete_forever),
-            label: Text(s.deleteAccount),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 20),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+          onPressed: _busy ? null : _signOut,
+          icon: const Icon(Icons.logout),
+          label: Text(s.signOut),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(backgroundColor: Colors.red, padding: const EdgeInsets.symmetric(vertical: 14)),
+          onPressed: _busy ? null : _deleteAccount,
+          icon: const Icon(Icons.delete_forever),
+          label: Text(s.deleteAccount),
+        ),
+      ],
     );
   }
 }

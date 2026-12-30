@@ -9,7 +9,13 @@ class AuthScreen extends StatefulWidget {
   final LocalCache cache;
   final String lang;
   final VoidCallback onToggleLang;
-  final ValueChanged<bool> onAuthenticated;
+  final void Function({
+    required bool needsOtp,
+    required bool needsConsent,
+    String email,
+    String otpDelivery,
+    String? devOtpPreview,
+  }) onAuthenticated;
 
   const AuthScreen({
     super.key,
@@ -51,12 +57,13 @@ class _AuthScreenState extends State<AuthScreen> {
     try {
       Map<String, dynamic> data;
       if (_isRegister) {
-        final rawId = _identifierCtrl.text.trim();
-        final looksLikeEmail = rawId.contains('@');
+        final rawPhone = _identifierCtrl.text.trim();
+        final looksLikeEmail = rawPhone.contains('@');
+        final emailVal = looksLikeEmail ? rawPhone : _emailCtrl.text.trim();
         data = await widget.api.register(
           fullName: _nameCtrl.text.trim(),
-          email: looksLikeEmail ? rawId : (_emailCtrl.text.trim().isEmpty ? null : _emailCtrl.text.trim()),
-          phone: (looksLikeEmail || rawId.isEmpty) ? null : rawId,
+          email: emailVal.isEmpty ? null : emailVal,
+          phone: (looksLikeEmail || rawPhone.isEmpty) ? null : rawPhone,
           password: _passwordCtrl.text,
           lang: widget.lang,
         );
@@ -74,11 +81,19 @@ class _AuthScreenState extends State<AuthScreen> {
         lang: widget.lang,
       );
 
+      final needsOtp = data['requires_verification'] == true;
       final consent = await widget.api.getLatestConsent();
       final needsConsent = consent == null ||
           consent['location_consent'] != true ||
           consent['photo_storage_consent'] != true;
-      widget.onAuthenticated(needsConsent);
+
+      widget.onAuthenticated(
+        needsOtp: needsOtp,
+        needsConsent: needsConsent,
+        email: (user['email'] ?? '').toString(),
+        otpDelivery: (data['otp_delivery'] ?? 'none').toString(),
+        devOtpPreview: data['dev_otp_preview'] as String?,
+      );
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -86,7 +101,7 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  Future<void> _openServerSettingsDialog() async {
+  Future<void> _openDevServerDialog() async {
     final s = AppStrings(widget.lang);
     final current = await widget.cache.getServerUrl();
     final ctrl = TextEditingController(text: current);
@@ -94,14 +109,23 @@ class _AuthScreenState extends State<AuthScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(s.serverUrl),
-        content: TextField(
-          controller: ctrl,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(
-            hintText: 'http://192.168.1.10:8000',
-            border: OutlineInputBorder(),
-          ),
+        title: Text(s.advancedDev),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(s.advancedDevHint, style: TextStyle(fontSize: 12, color: Colors.grey.shade700)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: s.serverUrl,
+                hintText: 'http://192.168.1.10:8000',
+                border: const OutlineInputBorder(),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: Text(s.cancel)),
@@ -110,7 +134,7 @@ class _AuthScreenState extends State<AuthScreen> {
               await widget.cache.setServerUrl(ctrl.text);
               if (ctx.mounted) Navigator.pop(ctx);
             },
-            child: Text(s.save),
+            child: Text(s.saveServer),
           ),
         ],
       ),
@@ -123,12 +147,15 @@ class _AuthScreenState extends State<AuthScreen> {
     final s = AppStrings(widget.lang);
     return Scaffold(
       appBar: AppBar(
-        title: Text(s.appName),
+        title: GestureDetector(
+          onLongPress: _openDevServerDialog,
+          child: Text(s.appName, style: const TextStyle(fontWeight: FontWeight.bold)),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings_ethernet),
-            tooltip: s.serverUrl,
-            onPressed: _openServerSettingsDialog,
+            icon: const Icon(Icons.settings_ethernet, size: 20),
+            tooltip: s.advancedDev,
+            onPressed: _openDevServerDialog,
           ),
           TextButton(
             onPressed: widget.onToggleLang,
@@ -138,58 +165,92 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  _isRegister ? s.register : s.login,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 6),
-                Text(s.subtitleAuth, style: TextStyle(color: Colors.grey.shade700)),
-                const SizedBox(height: 20),
-                if (_isRegister) ...[
-                  TextField(controller: _nameCtrl, decoration: InputDecoration(labelText: s.fullName, border: const OutlineInputBorder())),
-                  const SizedBox(height: 12),
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(colors: [Color(0xFF144B27), Color(0xFF1F6E3A)]),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.welcomeFarmer, style: const TextStyle(color: Color(0xFFF6D379), fontWeight: FontWeight.bold, fontSize: 14)),
+                  const SizedBox(height: 6),
+                  Text(s.subtitleAuth, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                 ],
-                TextField(
-                  controller: _identifierCtrl,
-                  decoration: InputDecoration(
-                    labelText: _isRegister ? s.phoneOptional : s.emailOrPhone,
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (_isRegister) ...[
-                  TextField(controller: _emailCtrl, decoration: InputDecoration(labelText: s.emailOptional, border: const OutlineInputBorder())),
-                  const SizedBox(height: 12),
-                ],
-                TextField(
-                  controller: _passwordCtrl,
-                  obscureText: true,
-                  decoration: InputDecoration(labelText: s.password, border: const OutlineInputBorder()),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_error!, style: const TextStyle(color: Colors.red)),
-                ],
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: _busy ? null : _submit,
-                  child: _busy
-                      ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Text(_isRegister ? s.register : s.login),
-                ),
-                TextButton(
-                  onPressed: _busy ? null : () => setState(() => _isRegister = !_isRegister),
-                  child: Text(_isRegister ? s.login : s.register),
-                ),
-              ],
+              ),
             ),
-          ),
+            const SizedBox(height: 16),
+            Card(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      _isRegister ? s.register : s.login,
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 16),
+                    if (_isRegister) ...[
+                      TextField(controller: _nameCtrl, decoration: InputDecoration(labelText: s.fullName, prefixIcon: const Icon(Icons.person_outline), border: const OutlineInputBorder())),
+                      const SizedBox(height: 12),
+                    ],
+                    TextField(
+                      controller: _identifierCtrl,
+                      decoration: InputDecoration(
+                        labelText: _isRegister ? s.phoneOptional : s.emailOrPhone,
+                        prefixIcon: const Icon(Icons.phone_android_outlined),
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_isRegister) ...[
+                      TextField(
+                        controller: _emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: InputDecoration(
+                          labelText: s.emailLabel,
+                          prefixIcon: const Icon(Icons.email_outlined),
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    TextField(
+                      controller: _passwordCtrl,
+                      obscureText: true,
+                      decoration: InputDecoration(
+                        labelText: s.password,
+                        prefixIcon: const Icon(Icons.lock_outline),
+                        border: const OutlineInputBorder(),
+                      ),
+                    ),
+                    if (_error != null) ...[
+                      const SizedBox(height: 12),
+                      Text(_error!, style: const TextStyle(color: Colors.red)),
+                    ],
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+                      onPressed: _busy ? null : _submit,
+                      child: _busy
+                          ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          : Text(_isRegister ? s.register : s.login),
+                    ),
+                    TextButton(
+                      onPressed: _busy ? null : () => setState(() => _isRegister = !_isRegister),
+                      child: Text(_isRegister ? s.login : s.register),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -44,6 +44,7 @@ class UserResponse(BaseModel):
     email: str | None
     phone: str | None
     preferred_language: str
+    is_verified: bool = False
     created_at: datetime
 
 
@@ -51,6 +52,20 @@ class AuthTokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+    requires_verification: bool = False
+    otp_delivery: str = "none"
+    dev_otp_preview: str | None = None
+
+
+class VerifyOtpRequest(BaseModel):
+    code: str = Field(min_length=6, max_length=6, description="6-digit email verification code")
+
+
+class OtpDispatchResponse(BaseModel):
+    otp_delivery: str
+    message_en: str
+    message_hi: str
+    dev_otp_preview: str | None = None
 
 
 # --- Consent ---

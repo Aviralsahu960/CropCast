@@ -167,6 +167,8 @@ def main() -> None:
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     use_amp = device.type == "cuda"
+    if use_amp:
+        torch.backends.cudnn.benchmark = True
     print(f"[CropCast ML] Device: {device} | AMP FP16: {use_amp}")
     if use_amp:
         props = torch.cuda.get_device_properties(0)
@@ -176,11 +178,13 @@ def main() -> None:
     train_ds = CropPlotDataset(args.splits_dir / "train.csv", args.data_root, transform=train_tf)
     val_ds = CropPlotDataset(args.splits_dir / "val.csv", args.data_root, transform=eval_tf)
     test_ds = CropPlotDataset(args.splits_dir / "test.csv", args.data_root, transform=eval_tf)
+    print(f"[CropCast ML] Loaded splits: train={len(train_ds)} | val={len(val_ds)} | test={len(test_ds)}")
 
     pin = device.type == "cuda"
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers, pin_memory=pin)
-    val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers, pin_memory=pin)
-    test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers, pin_memory=pin)
+    pw = args.num_workers > 0
+    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=args.num_workers, pin_memory=pin, persistent_workers=pw)
+    val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers, pin_memory=pin, persistent_workers=pw)
+    test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, num_workers=args.num_workers, pin_memory=pin, persistent_workers=pw)
 
     model = build_cropcast_model(
         backbone=args.backbone,
@@ -202,6 +206,8 @@ def main() -> None:
     history: list[dict] = []
 
     for epoch in range(1, args.epochs + 1):
+        import time
+        ep_t0 = time.time()
         if epoch == args.warmup_epochs + 1:
             print("[CropCast ML] Unfreezing top 3 EfficientNet blocks for fine-tuning...")
             model.unfreeze_top_blocks(num_blocks=3)
@@ -209,7 +215,7 @@ def main() -> None:
 
         model.train()
         running_loss = 0.0
-        for images, stages, lodging in train_loader:
+        for step, (images, stages, lodging) in enumerate(train_loader, 1):
             images = images.to(device, non_blocking=True)
             stages = stages.to(device, non_blocking=True)
             lodging = lodging.to(device, non_blocking=True)
@@ -224,11 +230,14 @@ def main() -> None:
             scaler.step(optimizer)
             scaler.update()
             running_loss += float(loss.item()) * images.size(0)
+            if epoch == 1 and step in (1, 20, 40):
+                print(f"  [warmup check] epoch 1 step {step}/{len(train_loader)} loss={loss.item():.4f} ({time.time()-ep_t0:.1f}s)")
 
         train_loss = running_loss / len(train_ds)
         val_acc, val_f1, *_ = evaluate(model, val_loader, device, use_amp)
+        ep_sec = time.time() - ep_t0
         history.append({"epoch": epoch, "train_loss": round(train_loss, 4), "val_acc": round(val_acc, 4), "val_macro_f1": round(val_f1, 4)})
-        print(f"Epoch {epoch:02d}/{args.epochs} | loss={train_loss:.4f} | val_acc={val_acc:.4f} | val_macro_f1={val_f1:.4f}")
+        print(f"Epoch {epoch:02d}/{args.epochs} | loss={train_loss:.4f} | val_acc={val_acc:.4f} | val_macro_f1={val_f1:.4f} | {ep_sec:.1f}s")
 
         if val_f1 >= best_val_f1:
             best_val_f1 = val_f1

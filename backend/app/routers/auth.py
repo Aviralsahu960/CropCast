@@ -9,10 +9,13 @@ from app.models.entities import User
 from app.schemas.common import (
     AuthTokenResponse,
     MessageResponse,
+    OtpDispatchResponse,
     UserLoginRequest,
     UserRegisterRequest,
     UserResponse,
+    VerifyOtpRequest,
 )
+from app.services.otp import issue_email_otp, verify_email_otp
 from app.services.security import create_access_token, get_current_user, hash_password, verify_password
 from app.services.storage import StorageError, build_storage_adapter
 
@@ -44,13 +47,70 @@ def register_user(payload: UserRegisterRequest, db: Session = Depends(get_db)) -
         phone=phone,
         password_hash=hash_password(payload.password),
         preferred_language=payload.preferred_language,
+        is_verified=False if email else True,
     )
     db.add(user)
     db.commit()
     db.refresh(user)
 
+    otp_delivery = "none"
+    dev_preview = None
+    requires_verification = False
+    if email:
+        otp_delivery, dev_code = issue_email_otp(db, user)
+        dev_preview = dev_code or None
+        requires_verification = True
+
     token = create_access_token(user.id)
-    return AuthTokenResponse(access_token=token, user=UserResponse.model_validate(user))
+    return AuthTokenResponse(
+        access_token=token,
+        user=UserResponse.model_validate(user),
+        requires_verification=requires_verification,
+        otp_delivery=otp_delivery,
+        dev_otp_preview=dev_preview,
+    )
+
+
+@router.post("/verify-otp", response_model=UserResponse)
+def verify_otp_endpoint(
+    payload: VerifyOtpRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> UserResponse:
+    """Confirm the 6-digit email OTP code and mark the account verified."""
+    ok, reason = verify_email_otp(db, current_user, payload.code)
+    if not ok:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=reason)
+    return UserResponse.model_validate(current_user)
+
+
+@router.post("/resend-otp", response_model=OtpDispatchResponse)
+def resend_otp_endpoint(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> OtpDispatchResponse:
+    """Issue a new 6-digit verification code to the user's email."""
+    if not current_user.email:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="No email address is linked to this account.",
+        )
+    delivery, dev_code = issue_email_otp(db, current_user)
+    if delivery == "smtp":
+        msg_en = f"A new verification code was sent to {current_user.email}."
+        msg_hi = f"{current_user.email} पर नया सत्यापन कोड भेजा गया है।"
+    elif delivery == "dev_console":
+        msg_en = "SMTP is not configured on this server; check the preview code for local testing."
+        msg_hi = "इस सर्वर पर ईमेल सेवा (SMTP) सेट नहीं है; स्थानीय परीक्षण के लिए कोड देखें।"
+    else:
+        msg_en = "Could not send email right now. Please try again later."
+        msg_hi = "अभी ईमेल भेजा नहीं जा सका। कृपया थोड़ी देर बाद फिर प्रयास करें।"
+    return OtpDispatchResponse(
+        otp_delivery=delivery,
+        message_en=msg_en,
+        message_hi=msg_hi,
+        dev_otp_preview=dev_code or None,
+    )
 
 
 @router.post("/login", response_model=AuthTokenResponse)

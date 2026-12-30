@@ -1,0 +1,127 @@
+{
+  "metadata": {
+    "version": "guide-v1.0",
+    "reviewed_by_expert": false,
+    "notice_en": "Educational summary for CropCast v1. Confirm local varieties and timings with your Krishi Vigyan Kendra (KVK) or agriculture expert.",
+    "notice_hi": "यह CropCast v1 की शैक्षणिक जानकारी है। स्थानीय किस्म और कटाई समय की पुष्टि कृषि विज्ञान केंद्र (KVK) या विशेषज्ञ से करें।"
+  },
+  "crops": [
+    {
+      "id": "wheat",
+      "name_en": "Wheat",
+      "name_hi": "गेहूं",
+      "season_en": "Rabi (Nov – Apr)",
+      "season_hi": "रबी (नवंबर – अप्रैल)",
+      "cycle_days": "115–135",
+      "overview_en": "Cool-season cereal crop. Sensitive to heavy rain, hail, and hot dry winds near grain filling and harvest.",
+      "overview_hi": "ठंडे मौसम की प्रमुख अनाज फसल। दाना भरने और कटाई के समय भारी बारिश, ओले और तेज़ गर्म हवा से नुकसान हो सकता है।",
+      "stages": [
+        {
+          "stage": "growing",
+          "title_en": "Growing (Vegetative)",
+          "title_hi": "बढ़वार अवस्था",
+          "tip_en": "Green leaves and tillers actively expanding; ears not yet turning golden.",
+          "tip_hi": "हरी पत्तियाँ और कल्ले तेजी से बढ़ रहे होते हैं; बालियाँ अभी सुनहरी नहीं हुई हैं।"
+        },
+        {
+          "stage": "nearly_ready",
+          "title_en": "Nearly Ready (Grain Filling)",
+          "title_hi": "लगभग तैयार (दाना भरना)",
+          "tip_en": "Stalks turn yellow-green and grains firm up. Avoid late flooding or lodging.",
+          "tip_hi": "तने हल्के पीले-हरे होते हैं और दाने सख्त होने लगते हैं। जलभराव और गिरने से बचाएं।"
+        },
+        {
+          "stage": "ready",
+          "title_en": "Ready for Harvest",
+          "title_hi": "कटाई के लिए तैयार",
+          "tip_en": "Golden straw and hard grains. Check moisture manually before cutting.",
+          "tip_hi": "सुनहरी फसल और सख्त दाने। कटाई से पहले दाने की नमी हाथ से जाँच लें।"
+        }
+      ],
+      "irrigation_en": "4–6 irrigations at critical stages (CRI, tillering, jointing, flowering, milking). Stop irrigation 10–15 days before harvest.",
+      "irrigation_hi": "मुख्य अवस्थाओं पर 4–6 सिंचाई (ताज मूल निकलना, कल्ले, गांठ, फूल, दूधिया अवस्था)। कटाई से 10–15 दिन पहले सिंचाई बंद करें।",
+      "weather_risk_en": "Alert at ≥10 mm rain or ≥28 km/h wind. Late rain increases lodging and grain shattering.",
+      "weather_risk_hi": "≥10 मिमी बारिश या ≥28 किमी/घंटा हवा पर अलर्ट। अंतिम बारिश से फसल गिरने और दाने झड़ने का खतरा रहता है।",
+      "storage_en": "Dry grain properly to safe storage moisture before bagging in clean, dry godowns.",
+      "storage_hi": "भंडारण से पहले दानों को अच्छी तरह धूप में सुखाकर साफ और सूखे गोदाम में रखें।"
+    },
+    {
+      "id": "corn",
+      "name_en": "Corn (Maize)",
+      "name_hi": "मक्का",
+      "season_en": "Kharif / Rabi / Zaid (Year-round)",
+      "season_hi": "खरीफ / रबी / ज़ायद",
+      "cycle_days": "95–115",
+      "overview_en": "Tall cereal crop needing good drainage. Strong gusts can lodge tall stalks, and wet cobs risk mould near harvest.",
+      "overview_hi": "लंबी अनाज फसल जिसे अच्छी जल निकासी चाहिए। तेज़ हवा से पौधे गिर सकते हैं और नमी वाले भुट्टों में फफूंदी लग सकती है।",
+      "stages": [
+        {
+          "stage": "growing",
+          "title_en": "Growing (Knee-High to Tassel)",
+          "title_hi": "बढ़वार (मंजर आने तक)",
+          "tip_en": "Tall green stalks with broad leaves. Keep field weed-free and well-drained.",
+          "tip_hi": "ऊँचे हरे तने और चौड़ी पत्तियाँ। खेत को खरपतवार मुक्त और जल निकासी साफ रखें।"
+        },
+        {
+          "stage": "nearly_ready",
+          "title_en": "Nearly Ready (Silking / Dough)",
+          "title_hi": "लगभग तैयार (भुट्टा भरना)",
+          "tip_en": "Cobs are plump; husks start turning pale. Watch for storms and stalk leaning.",
+          "tip_hi": "भुट्टे भर जाते हैं और छिलके हल्के पीले होने लगते हैं। तूफ़ान और फसल झुकने पर नज़र रखें।"
+        },
+        {
+          "stage": "ready",
+          "title_en": "Ready for Harvest",
+          "title_hi": "कटाई के लिए तैयार",
+          "tip_en": "Dry brown husks and hard kernels. Confirm moisture before harvesting.",
+          "tip_hi": "सूखे भूरे छिलके और सख्त दाने। कटाई से पहले नमी की पुष्टि करें।"
+        }
+      ],
+      "irrigation_en": "Critical during knee-high, tasseling, silking, and grain filling. Avoid waterlogging at all stages.",
+      "irrigation_hi": "घुटने तक ऊँचाई, मंजर, रेशम और दाना भरने के समय सिंचाई ज़रूरी। किसी भी अवस्था में जलभराव न होने दें।",
+      "weather_risk_en": "Alert at ≥15 mm rain or ≥30 km/h wind. High gusts risk lodging; rain on mature cobs risks fungal spoilage.",
+      "weather_risk_hi": "≥15 मिमी बारिश या ≥30 किमी/घंटा हवा पर अलर्ट। तेज़ हवा से गिरने और बारिश से भुट्टों में फफूंदी का जोखिम।",
+      "storage_en": "Sun-dry shelled kernels thoroughly and store off the floor with ventilation.",
+      "storage_hi": "दानों को अच्छी तरह धूप में सुखाएं और हवादार सूखी जगह पर ज़मीन से ऊपर रखें।"
+    },
+    {
+      "id": "pulses",
+      "name_en": "Pulses (Gram, Moong, Tur, Lentil)",
+      "name_hi": "दलहन (चना, मूंग, अरहर, मसूर)",
+      "season_en": "Kharif (Moong/Urad/Tur) & Rabi (Gram/Lentil)",
+      "season_hi": "खरीफ (मूंग/उड़द/अरहर) और रबी (चना/मसूर)",
+      "cycle_days": "75–120",
+      "overview_en": "Nitrogen-fixing legume crops. Mature pods are very sensitive to unseasonal rain and hail, which cause pod shattering.",
+      "overview_hi": "नाइट्रोजन बढ़ाने वाली दाल फसलें। पकी हुई फलियां बेमौसम बारिश और ओलों से जल्दी फट जाती हैं।",
+      "stages": [
+        {
+          "stage": "growing",
+          "title_en": "Growing (Vegetative & Flowering)",
+          "title_hi": "बढ़वार और फूल अवस्था",
+          "tip_en": "Dense green canopy with flowers beginning. Avoid excess irrigation that delays pods.",
+          "tip_hi": "घना हरा पौधा और फूल आना शुरू। अधिक सिंचाई से बचें जिससे फलियां देर से आती हैं।"
+        },
+        {
+          "stage": "nearly_ready",
+          "title_en": "Nearly Ready (Pod Filling)",
+          "title_hi": "लगभग तैयार (फली भरना)",
+          "tip_en": "Pods swell and shift from bright green to yellowish. Keep drainage clear.",
+          "tip_hi": "फलियां भरकर हल्के पीले रंग की होने लगती हैं। जल निकासी साफ रखें।"
+        },
+        {
+          "stage": "ready",
+          "title_en": "Ready for Harvest",
+          "title_hi": "कटाई के लिए तैयार",
+          "tip_en": "Dry brown pods that rattle when shaken. Harvest early morning to minimize shattering.",
+          "tip_hi": "सूखी भूरी फलियां जिन्हें हिलाने पर आवाज़ आती है। झड़ने से बचने के लिए सुबह जल्दी कटाई करें।"
+        }
+      ],
+      "irrigation_en": "Low water demand — 1–2 light irrigations (branching & pod formation) for Rabi pulses. Avoid waterlogging.",
+      "irrigation_hi": "कम पानी की ज़रूरत — रबी दलहन में शाखा और फली बनते समय 1–2 हल्की सिंचाई। जलभराव से नुकसान होता है।",
+      "weather_risk_en": "Tighter alert at ≥8 mm rain or ≥25 km/h wind to protect fragile pods from splitting and discolouration.",
+      "weather_risk_hi": "नाजुक फलियों को फटने और खराब होने से बचाने के लिए ≥8 मिमी बारिश या ≥25 किमी/घंटा हवा पर सख्त अलर्ट।",
+      "storage_en": "Thoroughly dry pulses and use airtight containers/bags to prevent pest damage.",
+      "storage_hi": "दालों को पूरी तरह सुखाकर हवा-बंद बोरी या डिब्बे में सुरक्षित रखें।"
+    }
+  ]
+}

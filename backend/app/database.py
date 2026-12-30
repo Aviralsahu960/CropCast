@@ -35,11 +35,22 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expi
 
 
 def init_db() -> None:
-    """Create tables if they do not exist yet."""
+    """Create tables if missing and apply safe additive column migrations."""
     # Import entities so all metadata tables are registered before create_all.
+    from sqlalchemy import inspect
+
     from app.models import entities  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
+
+    # Safe migration for existing databases created before `users.is_verified` existed.
+    inspector = inspect(engine)
+    if "users" in inspector.get_table_names():
+        cols = {c["name"] for c in inspector.get_columns("users")}
+        if "is_verified" not in cols:
+            default_sql = "FALSE" if not str(engine.url).startswith("sqlite") else "0"
+            with engine.begin() as conn:
+                conn.execute(text(f"ALTER TABLE users ADD COLUMN is_verified BOOLEAN NOT NULL DEFAULT {default_sql}"))
 
 
 def get_db() -> Generator[Session, None, None]:

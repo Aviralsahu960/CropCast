@@ -24,8 +24,7 @@ key.properties
 backend/local_uploads/
 
 # ML datasets & checkpoints (keep large binaries out of git)
-ml/data/raw/
-ml/data/processed/
+ml/data/
 ml/checkpoints/
 ml/runs/
 *.pt

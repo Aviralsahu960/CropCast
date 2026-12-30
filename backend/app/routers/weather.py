@@ -2,13 +2,17 @@
 
 from datetime import date
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import json
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.database import get_db
 from app.models.entities import FieldProfile, ForecastSnapshot, User, WeatherAlert
 from app.services.decision_engine import CropStage, decide_advisory
+from app.services.geocoding import reverse_geocode_label
 from app.services.rules import load_rules_config
 from app.services.security import get_current_user
 from app.services.weather import (
@@ -44,6 +48,52 @@ class AdviceSimulationRequest(BaseModel):
 def list_crop_rules() -> dict:
     """Expose starting crop threshold rules and expert-review metadata."""
     return load_rules_config()
+
+
+@router.get("/rules/crop-guide")
+def get_crop_guide() -> dict:
+    """Return bilingual (EN/HI) educational crop guide for wheat, corn, and pulses."""
+    path = get_settings().crop_guide_path
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@router.get("/geocode/reverse")
+def reverse_geocode(
+    lat: float = Query(ge=-90.0, le=90.0),
+    lon: float = Query(ge=-180.0, le=180.0),
+) -> dict:
+    """Convert GPS coordinates into a human-friendly village/district name."""
+    return {
+        "latitude": round(lat, 5),
+        "longitude": round(lon, 5),
+        "location_label": reverse_geocode_label(lat, lon),
+    }
+
+
+@router.get("/weather/local")
+def get_local_weather_for_home(
+    lat: float = Query(ge=-90.0, le=90.0),
+    lon: float = Query(ge=-180.0, le=180.0),
+    crop: str = Query(default="wheat", min_length=1, max_length=60),
+) -> dict:
+    """Return live 5-day Open-Meteo weather, alerts, and location label for Home screen."""
+    try:
+        days, _raw_payload, fetched_at = fetch_5day_forecast(lat, lon, forecast_days=5)
+    except WeatherServiceError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+
+    matched_crop, alerts, summary = evaluate_weather_alerts(crop, days)
+    return {
+        "latitude": round(lat, 5),
+        "longitude": round(lon, 5),
+        "location_label": reverse_geocode_label(lat, lon),
+        "crop_type": crop.strip().lower(),
+        "matched_rule_crop": matched_crop,
+        "fetched_at": fetched_at.isoformat(),
+        "weather_summary_code": summary.summary_code,
+        "daily": [d.to_dict() for d in days],
+        "alerts": [a.to_dict() for a in alerts],
+    }
 
 
 @router.get("/fields/{field_id}/weather")

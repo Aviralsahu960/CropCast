@@ -45,11 +45,20 @@ class Settings(BaseSettings):
     # Weather API
     open_meteo_base_url: str = "https://api.open-meteo.com/v1/forecast"
 
+    # Optional SMTP email delivery for signup OTP verification (e.g. Gmail App Password / Brevo)
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    otp_expire_minutes: int = 10
+
     # CORS
     cors_origins: str = "*"
 
-    # Starting crop threshold configuration
+    # Starting crop threshold & guide configuration
     crop_rules_path: Path = Path(__file__).resolve().parent / "data" / "crop_rules.json"
+    crop_guide_path: Path = Path(__file__).resolve().parent / "data" / "crop_guide.json"
 
     @property
     def cors_origin_list(self) -> list[str]:

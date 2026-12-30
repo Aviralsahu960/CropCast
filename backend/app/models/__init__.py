@@ -3,6 +3,7 @@
 from app.models.entities import (
     AdvisoryLog,
     ConsentRecord,
+    EmailOtp,
     FieldProfile,
     ForecastSnapshot,
     PhotoEntry,
@@ -12,6 +13,7 @@ from app.models.entities import (
 
 __all__ = [
     "User",
+    "EmailOtp",
     "ConsentRecord",
     "FieldProfile",
     "PhotoEntry",

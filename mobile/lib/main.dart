@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'screens/auth_screen.dart';
 import 'screens/consent_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/otp_screen.dart';
 import 'services/api_client.dart';
 import 'services/local_cache.dart';
 
@@ -25,7 +26,12 @@ class _CropCastAppState extends State<CropCastApp> {
   String _lang = 'en';
   bool _loading = true;
   bool _signedIn = false;
+  bool _needsOtp = false;
   bool _hasConsent = false;
+
+  String _pendingEmail = '';
+  String _pendingOtpDelivery = 'none';
+  String? _pendingDevOtp;
 
   @override
   void initState() {
@@ -44,7 +50,6 @@ class _CropCastAppState extends State<CropCastApp> {
             consent['location_consent'] == true &&
             consent['photo_storage_consent'] == true;
       } catch (_) {
-        // Offline or unreachable backend: let user open cached Home screen.
         hasConsent = true;
       }
     }
@@ -78,7 +83,7 @@ class _CropCastAppState extends State<CropCastApp> {
           primary: primaryGreen,
           secondary: goldAccent,
         ),
-        scaffoldBackgroundColor: const Color(0xFFF6F9F6),
+        scaffoldBackgroundColor: const Color(0xFFF5F8F5),
         appBarTheme: const AppBarTheme(
           backgroundColor: primaryGreen,
           foregroundColor: Colors.white,
@@ -93,30 +98,51 @@ class _CropCastAppState extends State<CropCastApp> {
                   cache: _cache,
                   lang: _lang,
                   onToggleLang: _toggleLanguage,
-                  onAuthenticated: (needsConsent) {
+                  onAuthenticated: ({
+                    required bool needsOtp,
+                    required bool needsConsent,
+                    String email = '',
+                    String otpDelivery = 'none',
+                    String? devOtpPreview,
+                  }) {
                     setState(() {
                       _signedIn = true;
+                      _needsOtp = needsOtp;
                       _hasConsent = !needsConsent;
+                      _pendingEmail = email;
+                      _pendingOtpDelivery = otpDelivery;
+                      _pendingDevOtp = devOtpPreview;
                     });
                   },
                 )
-              : !_hasConsent
-                  ? ConsentScreen(
+              : _needsOtp
+                  ? OtpScreen(
                       api: _api,
                       lang: _lang,
+                      email: _pendingEmail,
+                      otpDelivery: _pendingOtpDelivery,
+                      devOtpPreview: _pendingDevOtp,
                       onToggleLang: _toggleLanguage,
-                      onAccepted: () => setState(() => _hasConsent = true),
+                      onVerified: () => setState(() => _needsOtp = false),
                     )
-                  : HomeScreen(
-                      api: _api,
-                      cache: _cache,
-                      lang: _lang,
-                      onToggleLang: _toggleLanguage,
-                      onSignedOut: () => setState(() {
-                        _signedIn = false;
-                        _hasConsent = false;
-                      }),
-                    ),
+                  : !_hasConsent
+                      ? ConsentScreen(
+                          api: _api,
+                          lang: _lang,
+                          onToggleLang: _toggleLanguage,
+                          onAccepted: () => setState(() => _hasConsent = true),
+                        )
+                      : HomeScreen(
+                          api: _api,
+                          cache: _cache,
+                          lang: _lang,
+                          onToggleLang: _toggleLanguage,
+                          onSignedOut: () => setState(() {
+                            _signedIn = false;
+                            _needsOtp = false;
+                            _hasConsent = false;
+                          }),
+                        ),
     );
   }
 }

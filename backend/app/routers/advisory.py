@@ -20,12 +20,13 @@ from app.models.entities import (
     WeatherAlert,
 )
 from app.services.decision_engine import CropStage, decide_advisory
+from app.services.geocoding import reverse_geocode_label
 from app.services.image_quality import (
     ImageDecodeError,
     check_photo_quality,
     compress_image_to_jpeg,
 )
-from app.services.ml_inference import CropCastPredictor
+from app.services.ml_inference import CropCastPredictor, CropDiseasePredictor
 from app.services.security import get_current_user
 from app.services.storage import StorageError, build_storage_adapter
 from app.services.weather import (
@@ -37,6 +38,7 @@ from app.services.weather import (
 
 router = APIRouter(tags=["Advisory & Diary"])
 _predictor = CropCastPredictor()
+_disease_predictor = CropDiseasePredictor()
 
 
 class MaturityConfirmRequest(BaseModel):
@@ -106,6 +108,197 @@ def _load_or_fetch_forecast(field: FieldProfile, db: Session):
         return cached, matched_crop, alerts, summary, True
 
 
+@router.post("/advisory/quick-scan")
+async def quick_scan_crop_photo(
+    file: UploadFile = File(...),
+    latitude: float = Form(...),
+    longitude: float = Form(...),
+    crop_type: str | None = Form(default=None),
+    farmer_confirmed_mature: bool | None = Form(default=None),
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict:
+    """One-tap scan: photo + GPS -> auto location label, weather, stage check, and action card."""
+    settings = get_settings()
+    if not _has_photo_consent(current_user.id, db):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Please grant photo storage consent before scanning crop photos.",
+        )
+
+    raw_bytes = await file.read()
+    if len(raw_bytes) > settings.max_upload_bytes:
+        raise HTTPException(
+            status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
+            detail=f"Image exceeds max upload limit of {settings.max_upload_bytes // (1024 * 1024)} MB.",
+        )
+
+    try:
+        quality = check_photo_quality(raw_bytes)
+    except ImageDecodeError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+    if not quality.passed:
+        return {"status": "retake_required", "quality": quality.to_dict()}
+
+    location_label = reverse_geocode_label(latitude, longitude)
+    compressed_bytes, _w, _h = compress_image_to_jpeg(raw_bytes, max_side=1280, jpeg_quality=80)
+
+    # Auto-detect crop type & any visible disease using the trained 22-class EfficientNet model.
+    disease_prediction = _disease_predictor.predict_image_bytes(compressed_bytes)
+
+    crop_clean = (crop_type or "").strip().lower()
+    if crop_clean:
+        crop_detection_status = "user_selected"
+        effective_crop = crop_clean
+    elif (
+        disease_prediction.model_status == "trained"
+        and disease_prediction.detected_crop
+        and (disease_prediction.confidence or 0.0) >= 0.55
+    ):
+        crop_detection_status = "auto_detected"
+        effective_crop = disease_prediction.detected_crop
+    else:
+        crop_detection_status = "needs_confirmation"
+        effective_crop = disease_prediction.detected_crop or "wheat"
+
+    # Match an existing quick-scan field near the same coordinates, or create one automatically.
+    field = db.scalar(
+        select(FieldProfile)
+        .where(
+            FieldProfile.user_id == current_user.id,
+            FieldProfile.plot_name == "Quick Scan Field",
+        )
+        .limit(1)
+    )
+    if field is None:
+        field = FieldProfile(
+            user_id=current_user.id,
+            plot_name="Quick Scan Field",
+            crop_type=effective_crop,
+            latitude=latitude,
+            longitude=longitude,
+            location_label=location_label,
+            irrigation_type="rainfed",
+        )
+        db.add(field)
+        db.flush()
+    else:
+        field.latitude = latitude
+        field.longitude = longitude
+        field.location_label = location_label
+        field.crop_type = effective_crop
+
+    photo_id = str(uuid4())
+    date_prefix = datetime.now(timezone.utc).strftime("%Y/%m")
+    storage_key = f"{current_user.id}/{field.id}/{date_prefix}/{photo_id}.jpg"
+    try:
+        storage = build_storage_adapter(settings)
+        saved_key = storage.upload_bytes(storage_key, compressed_bytes, content_type="image/jpeg")
+        photo_url = storage.get_access_url(saved_key)
+    except StorageError as exc:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
+
+    prediction = _predictor.predict_image_bytes(compressed_bytes)
+
+    photo = PhotoEntry(
+        id=photo_id,
+        field_id=field.id,
+        storage_backend=storage.backend_name,
+        storage_key=saved_key,
+        content_type="image/jpeg",
+        size_bytes=len(compressed_bytes),
+        quality_passed=True,
+        blur_score=quality.blur_score,
+        brightness_score=quality.brightness_score,
+        quality_issues=[],
+        predicted_stage=prediction.predicted_stage,
+        stage_confidence=prediction.stage_confidence,
+        lodging_detected=prediction.lodging_detected,
+        lodging_confidence=prediction.lodging_confidence,
+        model_version=prediction.model_version,
+    )
+    db.add(photo)
+    db.flush()
+
+    snapshot, matched_crop, alerts, summary, used_cached_weather = _load_or_fetch_forecast(field, db)
+    stage_typed: CropStage | None = (
+        prediction.predicted_stage  # type: ignore[assignment]
+        if prediction.predicted_stage in ("growing", "nearly_ready", "ready")
+        else None
+    )
+    decision = decide_advisory(
+        crop_type=effective_crop,
+        crop_stage=stage_typed,
+        stage_confidence=prediction.stage_confidence,
+        weather_summary=summary,
+        farmer_confirmed_mature=farmer_confirmed_mature,
+        lodging_detected=prediction.lodging_detected,
+    )
+
+    advisory = AdvisoryLog(
+        field_id=field.id,
+        photo_id=photo.id,
+        forecast_id=snapshot.id,
+        crop_stage_used=prediction.predicted_stage,
+        stage_confidence=prediction.stage_confidence,
+        farmer_confirmed_mature=farmer_confirmed_mature,
+        weather_summary_code=decision.weather_summary_code,
+        action_code=decision.action_code,
+        action_en=decision.action_en,
+        action_hi=decision.action_hi,
+        reason_en=decision.reason_en,
+        reason_hi=decision.reason_hi,
+        follow_up_en=decision.follow_up_en,
+        follow_up_hi=decision.follow_up_hi,
+        confidence_level=decision.confidence_level,
+        rule_version=decision.rule_version,
+        weather_updated_at=snapshot.fetched_at,
+    )
+    db.add(advisory)
+    db.commit()
+    db.refresh(advisory)
+
+    return {
+        "status": "ok",
+        "advisory_id": advisory.id,
+        "field_id": field.id,
+        "photo_id": photo.id,
+        "photo_url": photo_url,
+        "location_label": location_label,
+        "latitude": round(latitude, 5),
+        "longitude": round(longitude, 5),
+        "crop_type": effective_crop,
+        "crop_detection_status": crop_detection_status,
+        "crop_detection_note_en": (
+            f"Auto-detected {effective_crop} from photo."
+            if crop_detection_status == "auto_detected"
+            else (
+                "Using your selected crop type."
+                if crop_detection_status == "user_selected"
+                else "Low confidence — please confirm crop type."
+            )
+        ),
+        "crop_detection_note_hi": (
+            f"फ़ोटो से फसल अपने आप पहचानी गई: {effective_crop}।"
+            if crop_detection_status == "auto_detected"
+            else (
+                "आपकी चुनी हुई फसल लागू है।"
+                if crop_detection_status == "user_selected"
+                else "पहचान का विश्वास स्तर कम है — कृपया फसल की पुष्टि करें।"
+            )
+        ),
+        "matched_rule_crop": matched_crop,
+        "used_cached_weather": used_cached_weather,
+        "weather_updated_at": snapshot.fetched_at.isoformat(),
+        "quality": quality.to_dict(),
+        "prediction": prediction.to_dict(),
+        "disease_check": disease_prediction.to_dict(),
+        "alerts": [a.to_dict() for a in alerts],
+        "action_card": decision.to_dict(),
+    }
+
+
 @router.post("/fields/{field_id}/advisory")
 async def analyze_field_photo(
     field_id: str,
@@ -157,8 +350,9 @@ async def analyze_field_photo(
     except StorageError as exc:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(exc)) from exc
 
-    # Step 4: EfficientNet growth stage & lodging inference
+    # Step 4: EfficientNet growth stage/lodging + crop disease inference
     prediction = _predictor.predict_image_bytes(compressed_bytes)
+    disease_prediction = _disease_predictor.predict_image_bytes(compressed_bytes)
 
     photo = PhotoEntry(
         id=photo_id,
@@ -232,6 +426,7 @@ async def analyze_field_photo(
         "weather_updated_at": snapshot.fetched_at.isoformat(),
         "quality": quality.to_dict(),
         "prediction": prediction.to_dict(),
+        "disease_check": disease_prediction.to_dict(),
         "alerts": [a.to_dict() for a in alerts],
         "action_card": decision.to_dict(),
     }
