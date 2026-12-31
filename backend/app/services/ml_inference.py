@@ -1,7 +1,11 @@
-"""Backend wrappers for local EfficientNet checkpoints (stage/lodging + crop/disease).
+"""Backend wrappers for CropCast EfficientNet models (stage/lodging + crop/disease).
 
-Stays honest: if a checkpoint file does not exist yet on disk, returns
-`status="not_trained_yet"` instead of fabricating predictions.
+Prefers lightweight ONNX Runtime CPU models under `backend/models/*.onnx` (~100 MB RAM,
+zero PyTorch dependency — fits comfortably on Render Free 512 MB RAM tier), with an
+optional PyTorch fallback if only a `.pt` checkpoint is supplied.
+
+Stays honest: if a model file does not exist yet on disk, returns
+`model_status="not_trained_yet"` instead of fabricating predictions.
 """
 
 import io
@@ -9,11 +13,39 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_STAGE_CHECKPOINT = Path(__file__).resolve().parents[3] / "ml" / "checkpoints" / "best_model.pt"
-DEFAULT_DISEASE_CHECKPOINT = (
-    Path(__file__).resolve().parents[3] / "ml" / "checkpoints" / "crop_disease_model.pt"
-)
+import numpy as np
+from PIL import Image
+
+BACKEND_MODELS_DIR = Path(__file__).resolve().parent.parent.parent / "models"
+ML_CHECKPOINTS_DIR = Path(__file__).resolve().parents[3] / "ml" / "checkpoints"
+
+DEFAULT_STAGE_ONNX = BACKEND_MODELS_DIR / "best_model.onnx"
+DEFAULT_STAGE_CHECKPOINT = ML_CHECKPOINTS_DIR / "best_model.pt"
+
+DEFAULT_DISEASE_ONNX = BACKEND_MODELS_DIR / "crop_disease_model.onnx"
+DEFAULT_DISEASE_CHECKPOINT = ML_CHECKPOINTS_DIR / "crop_disease_model.pt"
+
 DISEASE_LABELS_PATH = Path(__file__).resolve().parent.parent / "data" / "disease_labels.json"
+
+IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 3, 1, 1)
+IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 3, 1, 1)
+
+
+def _preprocess_numpy(raw_bytes: bytes, img_size: int) -> np.ndarray:
+    image = Image.open(io.BytesIO(raw_bytes)).convert("RGB").resize((img_size, img_size), Image.Resampling.BILINEAR)
+    arr = np.asarray(image, dtype=np.float32) / 255.0  # HWC
+    arr = np.transpose(arr, (2, 0, 1))[np.newaxis, ...]  # NCHW
+    return (arr - IMAGENET_MEAN) / IMAGENET_STD
+
+
+def _softmax(logits: np.ndarray) -> np.ndarray:
+    shifted = logits - np.max(logits)
+    exps = np.exp(shifted)
+    return exps / np.sum(exps)
+
+
+def _sigmoid(x: float) -> float:
+    return float(1.0 / (1.0 + np.exp(-x)))
 
 
 @dataclass(frozen=True)
@@ -69,10 +101,22 @@ class CropDiseasePrediction:
 
 
 class CropCastPredictor:
-    """Lazy loader around the growth stage & lodging EfficientNet checkpoint."""
+    """Lazy loader around the growth stage & lodging EfficientNet model (ONNX preferred)."""
 
-    def __init__(self, checkpoint_path: Path = DEFAULT_STAGE_CHECKPOINT) -> None:
-        self.checkpoint_path = Path(checkpoint_path)
+    def __init__(self, checkpoint_path: Path | None = None) -> None:
+        if checkpoint_path is not None:
+            self.checkpoint_path = Path(checkpoint_path)
+            self.onnx_path = (
+                self.checkpoint_path
+                if self.checkpoint_path.suffix.lower() == ".onnx"
+                else self.checkpoint_path.with_suffix(".onnx")
+            )
+        else:
+            self.onnx_path = DEFAULT_STAGE_ONNX
+            self.checkpoint_path = DEFAULT_STAGE_CHECKPOINT
+
+        self._backend: str | None = None  # "onnx" | "torch"
+        self._ort_session = None
         self._model = None
         self._meta = None
         self._device = None
@@ -80,12 +124,22 @@ class CropCastPredictor:
 
     @property
     def is_available(self) -> bool:
-        return self.checkpoint_path.exists()
+        return self.onnx_path.exists() or self.checkpoint_path.exists()
 
     def _ensure_loaded(self) -> bool:
-        if self._model is not None:
+        if self._backend is not None:
             return True
-        if not self.checkpoint_path.exists():
+
+        meta_path = self.onnx_path.with_suffix(".meta.json")
+        if self.onnx_path.exists() and meta_path.exists():
+            import onnxruntime as ort
+
+            self._meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            self._ort_session = ort.InferenceSession(str(self.onnx_path), providers=["CPUExecutionProvider"])
+            self._backend = "onnx"
+            return True
+
+        if not self.checkpoint_path.exists() or self.checkpoint_path.suffix.lower() != ".pt":
             return False
 
         import sys
@@ -124,6 +178,7 @@ class CropCastPredictor:
         self._model = model
         self._meta = meta
         self._device = device
+        self._backend = "torch"
         return True
 
     def predict_image_bytes(self, raw_bytes: bytes) -> StagePrediction:
@@ -138,16 +193,24 @@ class CropCastPredictor:
                 stage_probabilities=None,
             )
 
-        import torch
-        from PIL import Image
+        if self._backend == "onnx":
+            img_size = int(self._meta.get("image_size", 224))
+            batch = _preprocess_numpy(raw_bytes, img_size)
+            stage_logits, lodging_logit = self._ort_session.run(
+                ["stage_logits", "lodging_logit"],
+                {"image": batch},
+            )
+            stage_probs = _softmax(stage_logits[0]).tolist()
+            lodging_prob = _sigmoid(float(lodging_logit[0]))
+        else:
+            import torch
 
-        image = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
-        tensor = self._transform(image).unsqueeze(0).to(self._device)
-
-        with torch.no_grad():
-            stage_logits, lodging_logit = self._model(tensor)
-            stage_probs = torch.softmax(stage_logits, dim=1)[0].cpu().tolist()
-            lodging_prob = float(torch.sigmoid(lodging_logit)[0].item())
+            image = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+            tensor = self._transform(image).unsqueeze(0).to(self._device)
+            with torch.no_grad():
+                stage_logits, lodging_logit = self._model(tensor)
+                stage_probs = torch.softmax(stage_logits, dim=1)[0].cpu().tolist()
+                lodging_prob = float(torch.sigmoid(lodging_logit)[0].item())
 
         classes = self._meta["stage_classes"]
         best_idx = int(max(range(len(stage_probs)), key=lambda i: stage_probs[i]))
@@ -165,15 +228,27 @@ class CropCastPredictor:
 
 
 class CropDiseasePredictor:
-    """Lazy loader around the 22-class Crop + Disease EfficientNet checkpoint."""
+    """Lazy loader around the 22-class Crop + Disease EfficientNet model (ONNX preferred)."""
 
     def __init__(
         self,
-        checkpoint_path: Path = DEFAULT_DISEASE_CHECKPOINT,
+        checkpoint_path: Path | None = None,
         labels_path: Path = DISEASE_LABELS_PATH,
     ) -> None:
-        self.checkpoint_path = Path(checkpoint_path)
+        if checkpoint_path is not None:
+            self.checkpoint_path = Path(checkpoint_path)
+            self.onnx_path = (
+                self.checkpoint_path
+                if self.checkpoint_path.suffix.lower() == ".onnx"
+                else self.checkpoint_path.with_suffix(".onnx")
+            )
+        else:
+            self.onnx_path = DEFAULT_DISEASE_ONNX
+            self.checkpoint_path = DEFAULT_DISEASE_CHECKPOINT
+
         self.labels_path = Path(labels_path)
+        self._backend: str | None = None  # "onnx" | "torch"
+        self._ort_session = None
         self._model = None
         self._meta = None
         self._labels: dict = {}
@@ -182,12 +257,24 @@ class CropDiseasePredictor:
 
     @property
     def is_available(self) -> bool:
-        return self.checkpoint_path.exists()
+        return self.onnx_path.exists() or self.checkpoint_path.exists()
 
     def _ensure_loaded(self) -> bool:
-        if self._model is not None:
+        if self._backend is not None:
             return True
-        if not self.checkpoint_path.exists():
+
+        meta_path = self.onnx_path.with_suffix(".meta.json")
+        if self.onnx_path.exists() and meta_path.exists():
+            import onnxruntime as ort
+
+            self._meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if self.labels_path.exists():
+                self._labels = json.loads(self.labels_path.read_text(encoding="utf-8"))
+            self._ort_session = ort.InferenceSession(str(self.onnx_path), providers=["CPUExecutionProvider"])
+            self._backend = "onnx"
+            return True
+
+        if not self.checkpoint_path.exists() or self.checkpoint_path.suffix.lower() != ".pt":
             return False
 
         import torch
@@ -224,6 +311,7 @@ class CropDiseasePredictor:
         self._model = model
         self._meta = meta
         self._device = device
+        self._backend = "torch"
         return True
 
     def predict_image_bytes(self, raw_bytes: bytes) -> CropDiseasePrediction:
@@ -242,14 +330,19 @@ class CropDiseasePredictor:
                 top_predictions=[],
             )
 
-        import torch
-        from PIL import Image
+        if self._backend == "onnx":
+            img_size = int(self._meta.get("image_size", 224))
+            batch = _preprocess_numpy(raw_bytes, img_size)
+            (logits,) = self._ort_session.run(["logits"], {"image": batch})
+            probs = _softmax(logits[0]).tolist()
+        else:
+            import torch
 
-        image = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
-        tensor = self._transform(image).unsqueeze(0).to(self._device)
-        with torch.no_grad():
-            logits = self._model(tensor)
-            probs = torch.softmax(logits, dim=1)[0].cpu().tolist()
+            image = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
+            tensor = self._transform(image).unsqueeze(0).to(self._device)
+            with torch.no_grad():
+                logits = self._model(tensor)
+                probs = torch.softmax(logits, dim=1)[0].cpu().tolist()
 
         class_names = self._meta["class_names"]
         ranked = sorted(enumerate(probs), key=lambda x: x[1], reverse=True)

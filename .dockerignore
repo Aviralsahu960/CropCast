@@ -1,0 +1,26 @@
+# Never send secrets, datasets, venvs, or unrelated folders into Docker build context
+.git
+.github
+.env
+**/.env
+**/.env.*
+!backend/.env.example
+
+**/__pycache__
+**/*.pyc
+**/.venv
+**/.pytest_cache
+**/*.db
+**/*.sqlite*
+backend/local_uploads
+
+# Heavy local ML files are NOT needed — backend/models/*.onnx are used instead
+ml
+mobile
+web
+*.pt
+*.pth
+*.apk
+*.aab
+*.keystore
+*.jks

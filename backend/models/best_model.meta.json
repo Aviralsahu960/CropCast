@@ -1,0 +1,13 @@
+{
+  "model_version": "effnet-b0-stage-v1",
+  "backbone": "efficientnet_b0",
+  "image_size": 224,
+  "dropout": 0.3,
+  "stage_classes": [
+    "growing",
+    "nearly_ready",
+    "ready"
+  ],
+  "best_val_macro_f1": 0.6428,
+  "trained_at_utc": "2026-12-30T10:07:59.484062+00:00"
+}

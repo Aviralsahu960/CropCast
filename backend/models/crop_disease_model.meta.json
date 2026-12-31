@@ -1,0 +1,32 @@
+{
+  "task": "crop_and_disease",
+  "model_version": "crop-disease-b0-v1",
+  "backbone": "efficientnet_b0",
+  "image_size": 224,
+  "class_names": [
+    "corn___blight",
+    "corn___common_rust",
+    "corn___gray_leaf_spot",
+    "corn___healthy",
+    "pulses___angular_leaf_spot",
+    "pulses___bean_rust",
+    "pulses___healthy",
+    "wheat___aphid",
+    "wheat___black_rust",
+    "wheat___blast",
+    "wheat___brown_rust",
+    "wheat___common_root_rot",
+    "wheat___fusarium_head_blight",
+    "wheat___healthy",
+    "wheat___leaf_blight",
+    "wheat___mildew",
+    "wheat___mite",
+    "wheat___septoria",
+    "wheat___smut",
+    "wheat___stem_fly",
+    "wheat___stripe_rust",
+    "wheat___tan_spot"
+  ],
+  "best_val_macro_f1": 0.8892,
+  "trained_at_utc": "2026-12-30T08:38:46.345189+00:00"
+}

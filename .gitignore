@@ -30,6 +30,7 @@ ml/runs/
 *.pt
 *.pth
 *.onnx
+!backend/models/*.onnx
 *.tflite
 
 # Flutter / Android
