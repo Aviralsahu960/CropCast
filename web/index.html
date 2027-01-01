@@ -4,25 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CropCast — AI Crop Advisory App | Download Android APK</title>
-  <meta name="description" content="CropCast combines standing-crop photos and 5-day weather forecasts into one clear, explained harvest action in Hindi and English." />
+  <meta name="description" content="CropCast is a collaborative team project combining standing-crop photos and 5-day weather forecasts into one clear harvest action in Hindi and English." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="hero">
-    <nav class="nav container">
-      <div class="brand">
-        <span class="brand-mark" aria-hidden="true">CC</span>
+  <!-- Animated 3D-style Nature & Blowing-Wind Farm Canvas -->
+  <canvas id="farmScene" aria-hidden="true"></canvas>
+  <div class="scene-vignette" aria-hidden="true"></div>
+
+  <!-- Sticky Translucent Nav -->
+  <nav class="nav-wrap" id="topNav">
+    <div class="nav container">
+      <a href="#top" class="brand" aria-label="CropCast Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="24" height="24" fill="none">
+            <path d="M18 31V14" stroke="#144b27" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M18 19C12 19 8.5 14.5 9 8.5C15 8.5 18 12.5 18 19Z" fill="#144b27"/>
+            <path d="M18 15C24 15 27.5 10.5 27 4.5C21 4.5 18 8.5 18 15Z" fill="#1e6b38"/>
+            <circle cx="18" cy="27" r="2.2" fill="#144b27" opacity="0.5"/>
+          </svg>
+        </span>
         <span>CropCast</span>
-      </div>
+      </a>
       <div class="nav-actions">
+        <a href="#how" class="nav-link" data-i18n="nav_how">How It Works</a>
+        <a href="#simulator" class="nav-link" data-i18n="nav_preview">Preview</a>
         <button id="langToggle" class="btn-outline" type="button" aria-label="Switch language">हिंदी</button>
         <a href="#download" class="btn-gold" data-i18n="nav_download">Get App</a>
       </div>
-    </nav>
+    </div>
+  </nav>
 
+  <!-- Hero Section -->
+  <header class="hero" id="top">
     <div class="hero-body container">
-      <div class="hero-text">
-        <p class="eyebrow" data-i18n="hero_eyebrow">VIT Bhopal • B.Tech AI/ML Prototype • 2026</p>
+      <div class="hero-text reveal">
+        <p class="eyebrow" data-i18n="hero_eyebrow">CropCast Team Project • Open Prototype</p>
         <h1 data-i18n="hero_title">One clear action from your crop photo and local forecast.</h1>
         <p class="lead" data-i18n="hero_lead">
           Snap a standing-crop photo. CropCast checks photo clarity, estimates growth stage and lodging,
@@ -32,10 +49,16 @@
           <a id="apkDownloadBtn" href="#download" class="btn-gold btn-lg" data-i18n="cta_download">Download Android APK (Free)</a>
           <a href="#simulator" class="btn-outline btn-lg" data-i18n="cta_try">Try Rule Preview</a>
         </div>
-        <p class="hero-note" data-i18n="hero_note">100% Free Prototype • Wheat, Corn &amp; Pulses • English &amp; Hindi</p>
+        <div class="hero-pills">
+          <span class="hero-pill" data-i18n="pill_1">100% Free Prototype</span>
+          <span class="hero-pill" data-i18n="pill_2">Wheat, Corn &amp; Pulses</span>
+          <span class="hero-pill" data-i18n="pill_3">English &amp; Hindi</span>
+          <span class="hero-pill" data-i18n="pill_4">Live Cloud API</span>
+        </div>
       </div>
 
-      <div class="hero-card" aria-label="Sample CropCast Action Card">
+      <div class="hero-card reveal" aria-label="Sample CropCast Action Card">
+        <div class="card-glow" aria-hidden="true"></div>
         <div class="card-badge" data-i18n="sample_badge">Sample Action Card</div>
         <div class="sample-meta">
           <span data-i18n="sample_crop">Wheat • Ready (91%)</span>
@@ -43,40 +66,46 @@
         </div>
         <h2 data-i18n="sample_action">Harvest promptly</h2>
         <p data-i18n="sample_reason">Mature wheat faces risky rain (18 mm forecast). Late rain increases lodging and grain shattering risk.</p>
+        <div class="wind-divider" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
         <div class="sample-footer">
           <span data-i18n="sample_conf">Confidence: High</span>
           <span data-i18n="sample_updated">Open-Meteo 5-day forecast</span>
         </div>
       </div>
     </div>
+    <div class="hero-spacer" aria-hidden="true"></div>
   </header>
 
   <main>
     <section class="section container" id="how">
-      <h2 class="section-title" data-i18n="how_title">How CropCast Works</h2>
-      <p class="section-sub" data-i18n="how_sub">Five simple steps designed for fast use in the field — even on weak mobile connections.</p>
+      <div class="section-head reveal">
+        <h2 class="section-title" data-i18n="how_title">How CropCast Works</h2>
+        <p class="section-sub" data-i18n="how_sub">Five simple steps designed for fast use in the field — even on weak mobile connections.</p>
+      </div>
       <div class="steps-grid">
-        <article class="step-card">
+        <article class="step-card reveal">
           <span class="step-num">1</span>
           <h3 data-i18n="step1_t">Field Profile</h3>
           <p data-i18n="step1_d">Set crop (wheat, corn, pulses, or custom), variety, sowing date, location, and irrigation.</p>
         </article>
-        <article class="step-card">
+        <article class="step-card reveal">
           <span class="step-num">2</span>
           <h3 data-i18n="step2_t">Capture Photo</h3>
           <p data-i18n="step2_d">Take a daylight photo. Photos are compressed (~150–250 KB) before upload to save data.</p>
         </article>
-        <article class="step-card">
+        <article class="step-card reveal">
           <span class="step-num">3</span>
           <h3 data-i18n="step3_t">Quality Check</h3>
           <p data-i18n="step3_d">OpenCV checks blur, brightness, and framing, asking for a retake in EN/HI if unclear.</p>
         </article>
-        <article class="step-card">
+        <article class="step-card reveal">
           <span class="step-num">4</span>
           <h3 data-i18n="step4_t">Stage + Weather</h3>
           <p data-i18n="step4_d">EfficientNet estimates stage and lodging while Open-Meteo scores 5-day rain, wind, hail, and storm risk.</p>
         </article>
-        <article class="step-card">
+        <article class="step-card reveal">
           <span class="step-num">5</span>
           <h3 data-i18n="step5_t">Action Card</h3>
           <p data-i18n="step5_d">Receive one clear instruction, its reason, confidence level, maturity check, and saved diary entry.</p>
@@ -86,32 +115,40 @@
 
     <section class="section section-tint" id="crops">
       <div class="container">
-        <h2 class="section-title" data-i18n="crops_title">Initial Crop Profiles</h2>
+        <div class="section-head reveal">
+          <h2 class="section-title" data-i18n="crops_title">Initial Crop Profiles</h2>
+          <p class="section-sub" data-i18n="crops_sub">Tailored weather sensitivity thresholds built around real harvest risks.</p>
+        </div>
         <div class="crops-grid">
-          <div class="crop-tile">
+          <div class="crop-tile reveal">
+            <span class="crop-icon" aria-hidden="true">🌾</span>
             <h3 data-i18n="crop_wheat_t">Wheat (गेहूं)</h3>
             <p data-i18n="crop_wheat_d">Rain alert at 10 mm • Wind at 28 km/h • Protects against lodging and shattering.</p>
           </div>
-          <div class="crop-tile">
+          <div class="crop-tile reveal">
+            <span class="crop-icon" aria-hidden="true">🌽</span>
             <h3 data-i18n="crop_corn_t">Corn / Maize (मक्का)</h3>
             <p data-i18n="crop_corn_d">Rain alert at 15 mm • Wind at 30 km/h • Flags tall-stalk lodging and wet cob mould risk.</p>
           </div>
-          <div class="crop-tile">
+          <div class="crop-tile reveal">
+            <span class="crop-icon" aria-hidden="true">🫘</span>
             <h3 data-i18n="crop_pulses_t">Pulses (दलहन)</h3>
             <p data-i18n="crop_pulses_d">Rain alert at 8 mm • Wind at 25 km/h • Tighter thresholds for pod-splitting risk.</p>
           </div>
         </div>
-        <p class="disclaimer" data-i18n="rules_disclaimer">
+        <p class="disclaimer reveal" data-i18n="rules_disclaimer">
           Starting prototype thresholds — weather and confidence limits must be reviewed by an agriculture expert before field use.
         </p>
       </div>
     </section>
 
     <section class="section container" id="simulator">
-      <h2 class="section-title" data-i18n="sim_title">Interactive Decision Preview</h2>
-      <p class="section-sub" data-i18n="sim_sub">Test the exact CropCast Figure 3 rule engine right in your browser.</p>
+      <div class="section-head reveal">
+        <h2 class="section-title" data-i18n="sim_title">Interactive Decision Preview</h2>
+        <p class="section-sub" data-i18n="sim_sub">Test the exact CropCast decision rule engine right in your browser.</p>
+      </div>
 
-      <div class="sim-box">
+      <div class="sim-box reveal">
         <div class="sim-controls">
           <label>
             <span data-i18n="sim_stage_lbl">Growth Stage</span>
@@ -159,16 +196,19 @@
 
     <section class="section section-tint" id="download">
       <div class="container">
-        <h2 class="section-title" data-i18n="dl_title">Safe Android APK Download</h2>
-        <p class="section-sub" data-i18n="dl_sub">Hosted directly on GitHub Releases — no ads, no third-party APK sites, full public source code.</p>
+        <div class="section-head reveal">
+          <h2 class="section-title" data-i18n="dl_title">Safe Android APK Download</h2>
+          <p class="section-sub" data-i18n="dl_sub">Hosted directly on GitHub Releases — no ads, no third-party APK sites, full public source code.</p>
+        </div>
 
         <div class="dl-grid">
-          <div class="dl-card">
+          <div class="dl-card reveal">
             <h3 data-i18n="dl_box_t">CropCast for Android (v1.1.1)</h3>
             <ul class="dl-meta">
               <li><strong>Requirements:</strong> Android 8.0+ (ARM64)</li>
               <li><strong>Distribution:</strong> Direct signed <code>.apk</code> (GitHub Releases)</li>
               <li><strong>Cost:</strong> Free (no Play Store account needed)</li>
+              <li><strong>Cloud Backend:</strong> Connected automatically over HTTPS</li>
             </ul>
             <a class="btn-gold btn-lg dl-btn" href="https://github.com/Aviralsahu960/CropCast/releases/download/v1.1.1/CropCast-v1.1.1.apk" data-i18n="dl_btn">
               Download Latest APK from GitHub Releases
@@ -180,7 +220,7 @@
             </div>
           </div>
 
-          <div class="dl-card">
+          <div class="dl-card reveal">
             <h3 data-i18n="dl_safe_t">Why Android Shows a Warning &amp; How to Verify</h3>
             <ol class="install-steps">
               <li data-i18n="inst_1">Apps installed outside Google Play trigger Android's standard "Install unknown apps" prompt — this is normal.</li>
@@ -194,20 +234,22 @@
     </section>
 
     <section class="section container" id="privacy">
-      <h2 class="section-title" data-i18n="priv_title">Built-in Safeguards</h2>
+      <div class="section-head reveal">
+        <h2 class="section-title" data-i18n="priv_title">Built-in Safeguards</h2>
+      </div>
       <div class="safeguards-grid">
-        <div class="safe-item"><strong data-i18n="sf1_t">Explicit Consent</strong><p data-i18n="sf1_d">Location and photo storage require clear farmer opt-in before any upload.</p></div>
-        <div class="safe-item"><strong data-i18n="sf2_t">One-Tap Deletion</strong><p data-i18n="sf2_d">Delete individual photos or your entire account and stored images anytime.</p></div>
-        <div class="safe-item"><strong data-i18n="sf3_t">Compressed Uploads</strong><p data-i18n="sf3_d">Images are resized and compressed for slow rural networks and saves last advice offline.</p></div>
-        <div class="safe-item"><strong data-i18n="sf4_t">Moisture Honesty</strong><p data-i18n="sf4_d">Photos cannot measure grain moisture — CropCast explicitly asks the farmer to confirm maturity.</p></div>
+        <div class="safe-item reveal"><strong data-i18n="sf1_t">Explicit Consent</strong><p data-i18n="sf1_d">Location and photo storage require clear farmer opt-in before any upload.</p></div>
+        <div class="safe-item reveal"><strong data-i18n="sf2_t">One-Tap Deletion</strong><p data-i18n="sf2_d">Delete individual photos or your entire account and stored images anytime.</p></div>
+        <div class="safe-item reveal"><strong data-i18n="sf3_t">Compressed Uploads</strong><p data-i18n="sf3_d">Images are resized and compressed for slow rural networks and saves last advice offline.</p></div>
+        <div class="safe-item reveal"><strong data-i18n="sf4_t">Moisture Honesty</strong><p data-i18n="sf4_d">Photos cannot measure grain moisture — CropCast explicitly asks the farmer to confirm maturity.</p></div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <p><strong>CropCast</strong> — Aviral Sahu (25BAI10409) • VIT Bhopal • 2026</p>
-      <p data-i18n="footer_note">Original student project code • Powered by FastAPI, Supabase, Open-Meteo, OpenCV, EfficientNet &amp; Flutter.</p>
+      <p><strong>CropCast</strong> — <span data-i18n="footer_team">A Collaborative Team Project</span></p>
+      <p data-i18n="footer_note">Powered by FastAPI, Supabase, Open-Meteo, OpenCV, ONNX Runtime &amp; Flutter.</p>
     </div>
   </footer>
 

@@ -1,58 +1,126 @@
-# CropCast
+<div align="center">
 
-**An AI-Based Crop Advisory System Integrating Field Imagery and Weather Forecasts**  
-*B.Tech AI/ML Project Proposal (2026) — Aviral Sahu (25BAI10409), VIT Bhopal*
+# 🌾 CropCast
 
-CropCast helps farmers decide **harvest, wait, protect, or recheck** using a single clear, explained action card in **Hindi and English**, combining:
-- A crop **field profile** (crop, variety, sowing date, location, irrigation)
-- A standing-crop **photo** validated with **OpenCV** quality checks and analyzed with **EfficientNet** transfer learning (growth stage & lodging)
-- A **5-day local weather forecast** from **Open-Meteo** scored against per-crop deterministic thresholds
-- A **rule-based decision engine** implementing the CropCast advisory flowchart (Figure 3)
+**One clear harvest action from your crop photo and local 5-day forecast.**
 
-## Repository Layout
+*A collaborative team project combining computer vision, local weather risk scoring, and simple bilingual guidance in **English** and **Hindi**.*
+
+[![Website](https://img.shields.io/badge/Website-Live%20on%20GitHub%20Pages-1e6b38?style=for-the-badge&logo=githubpages&logoColor=white)](https://aviralsahu960.github.io/CropCast/)
+[![Android APK](https://img.shields.io/badge/Android-Download%20v1.1.1-d49b1a?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Aviralsahu960/CropCast/releases/download/v1.1.1/CropCast-v1.1.1.apk)
+[![Live API](https://img.shields.io/badge/API-Live%20on%20Render-144b27?style=for-the-badge&logo=render&logoColor=white)](https://cropcast-8uev.onrender.com/docs)
+[![License](https://img.shields.io/badge/Cost-100%25%20Free--Tier%20Stack-2e7d32?style=for-the-badge)](#tech-stack)
+
+</div>
+
+---
+
+## ✨ What CropCast Does
+
+CropCast helps farmers decide **harvest, wait, protect, or recheck** using a single clear, explained action card in **English & Hindi**:
+
+- **📸 Photo Quality Check** — OpenCV checks blur, brightness, and resolution, asking for a quick retake in EN/HI when unclear.
+- **🌱 Dual AI Models (ONNX CPU)** — Lightweight EfficientNet models estimate **crop type / disease** and **growth stage / lodging**, running smoothly on free cloud CPU hosting.
+- **🌦️ Local 5-Day Forecast** — Automatic GPS lookup pulls live rain, wind, hail, and storm risk from Open-Meteo for the farmer's exact field.
+- **🧭 Clear Explained Advice** — A deterministic rule engine merges stage, confidence, moisture honesty check, and weather alerts into **one actionable card**.
+- **📖 Crop Study Guide & Diary** — Built-in educational guide for Wheat, Corn, and Pulses plus a dated field photo diary with one-tap deletion.
+
+---
+
+## 🔄 How Everything Connects
+
+```mermaid
+flowchart LR
+    A["Farmer Phone<br/>(Flutter Android App)"] -->|Photo + GPS| B["FastAPI Backend<br/>(Render Docker)"]
+    B --> C["OpenCV Quality Check"]
+    C --> D["ONNX Models<br/>Crop/Disease + Stage"]
+    B --> E["Open-Meteo<br/>5-Day Forecast"]
+    D --> F["Decision Engine<br/>One Clear Action Card"]
+    E --> F
+    B --> G["Supabase<br/>PostgreSQL + Private Photos"]
+    F -->|EN / HI Advice| A
+```
+
+---
+
+## 🌾 Supported Initial Crops
+
+| Crop | Hindi | Rain Alert | Wind Alert | Primary Protection Goal |
+| :--- | :--- | :---: | :---: | :--- |
+| **Wheat** | गेहूं | `10 mm` | `28 km/h` | Lodging & grain shattering |
+| **Corn / Maize** | मक्का | `15 mm` | `30 km/h` | Tall-stalk lodging & wet cob mould |
+| **Pulses** | दलहन | `8 mm` | `25 km/h` | Pod-splitting risk |
+
+> **Honest Prototype Note:** Weather and confidence thresholds in `backend/app/data/crop_rules.json` are starting prototype values and should be reviewed by an agriculture expert before real-world field decisions. Photos cannot measure grain moisture — CropCast always asks the farmer to confirm maturity before recommending harvest.
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technology | Hosting |
+| :--- | :--- | :--- |
+| **Mobile App** | Flutter (Android `.apk`, EN/HI, GPS, Camera) | GitHub Releases (free) |
+| **Download Page** | HTML5 / CSS3 / Canvas 3D-style Nature UI | GitHub Pages (free) |
+| **Backend API** | FastAPI (Python 3.12), SQLAlchemy 2.0 | Render Docker (free) |
+| **ML Inference** | ONNX Runtime CPU (EfficientNet-B0 models) | Bundled in Docker |
+| **ML Training** | PyTorch + CUDA AMP (offline local training) | Local GPU |
+| **Database & Storage** | PostgreSQL + Private Photo Bucket | Supabase (free) |
+| **Weather & Geocoding** | Open-Meteo API + reverse geocoding | Free, no key required |
+
+---
+
+## 📂 Repository Structure
 
 ```text
 CropCast/
-├── backend/   # FastAPI API, SQLAlchemy models (Supabase PostgreSQL), Open-Meteo, OpenCV, decision engine
-├── ml/        # Local offline EfficientNet training & evaluation pipeline (RTX 4050 CUDA + AMP)
-├── mobile/    # Flutter Android app (Hindi & English, camera capture, action card, photo diary)
-└── web/       # Static landing page & safe GitHub Releases APK download page
+├── backend/              # FastAPI API, Supabase models, OpenCV, weather, decision engine
+│   └── models/           # Lightweight exported ONNX models + metadata
+├── ml/                   # Offline PyTorch training scripts & ONNX exporter
+├── mobile/               # Flutter Android app (animated splash, nature UI, EN/HI)
+├── web/                  # Animated farm download page (GitHub Pages)
+├── .github/workflows/    # CI tests, GitHub Pages deploy, cloud APK release builds
+└── Dockerfile            # Lightweight CPU container for Render / local Docker
 ```
 
-## Tech Stack (100% Free-Tier Prototype)
+---
 
-| Layer | Technology |
-| :--- | :--- |
-| Mobile App | Flutter (Android `.apk` via GitHub Releases) |
-| Web Page | Static HTML/CSS/JS (GitHub Pages) |
-| Backend | FastAPI (Python 3.12), SQLAlchemy 2.0 |
-| Database | Supabase PostgreSQL (SQLite fallback for local tests) |
-| Photo Storage | Supabase Storage (private bucket + signed URLs; adapter pattern) |
-| Weather | Open-Meteo API (free, no key required) |
-| Vision / ML | OpenCV + PyTorch EfficientNet (local CUDA training on RTX 4050) |
+## 🚀 Quick Start (Local Development)
 
-## Quick Start (Phase 1 — Backend)
-
+### Backend API
 ```powershell
 cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
-# Edit .env with your Supabase DATABASE_URL and Storage keys (or leave default SQLite for local dev)
+# Leave default SQLite for offline dev, or add Supabase credentials for cloud mode
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
+Interactive API docs open at **`http://localhost:8000/docs`**.
 
-Interactive API docs will be available at `http://localhost:8000/docs`.
+### Docker (Same Image Used on Render)
+```powershell
+docker build -t cropcast-api .
+docker run --rm -p 7860:7860 --env-file backend/.env -e PORT=7860 cropcast-api
+```
 
-## Build Phases (Complete!)
+### Android App
+Download the latest signed APK directly from **[GitHub Releases](https://github.com/Aviralsahu960/CropCast/releases/latest)** — it connects straight to the live cloud API out of the box.
 
-1. **Phase 1:** Project structure, Supabase schema, auth, consent, field profiles, storage adapter, crop rule seeds (`wheat`, `corn`, `pulses`).
-2. **Phase 2:** Open-Meteo 5-day forecast client, alert thresholds, Figure 3 decision engine + unit tests.
-3. **Phase 3:** OpenCV photo quality checker (blur, brightness/exposure, framing) with EN/HI retake prompts + JPEG compression.
-4. **Phase 4:** Local offline EfficientNet pipeline (plot-wise split, AMP on RTX 4050 6 GB, Macro F1 & confusion matrix).
-5. **Phase 5:** End-to-end `/fields/{id}/advisory` pipeline, maturity check follow-up, dated photo diary, privacy deletion.
-6. **Phase 6:** Flutter Android app (Hindi & English, local caching, photo compression) + GitHub Pages download website.
-7. **Phase 7:** Expert agreement evaluation (`backend/scripts/evaluate_expert_cases.py`), `backend/Dockerfile`, and free GitHub Actions CI/CD (`.github/workflows/` — automated tests, GitHub Pages deploy, and cloud Android `.apk` + `SHA256SUMS.txt` releases).
+---
 
-> **Important:** Weather and confidence thresholds in `backend/app/data/crop_rules.json` are starting prototype values and must be reviewed by an agriculture expert before field use.
+## 🛡️ Privacy & Safety Safeguards
+
+- **Explicit opt-in consent** before accessing GPS location or storing field photos.
+- **Private cloud bucket** with short-lived signed URLs for crop photos.
+- **One-tap deletion** for individual photos or entire farmer accounts.
+- **SHA-256 verification** published alongside every official APK release.
+- **Low-data uploads** compressed on-device (~150–250 KB) for weak rural networks.
+
+---
+
+<div align="center">
+
+**Built with care by the CropCast Team** 🌱
+
+</div>
