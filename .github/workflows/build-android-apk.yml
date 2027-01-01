@@ -9,7 +9,7 @@ on:
       api_base_url:
         description: "FastAPI backend base URL baked into the APK (optional)"
         required: false
-        default: "https://YOUR-BACKEND-URL"
+        default: "https://cropcast-8uev.onrender.com"
 
 permissions:
   contents: write
@@ -47,9 +47,10 @@ jobs:
             flutter create . --platforms=android
           fi
 
-      - name: Configure Android permissions, cleartext HTTP, and app label
+      - name: Configure Android permissions, package ID, cleartext HTTP, and app label
         run: |
           python3 - <<'EOF'
+          import re
           from pathlib import Path
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           text = manifest.read_text(encoding="utf-8")
@@ -75,6 +76,23 @@ jobs:
           text = text.replace('android:label="cropcast_mobile"', 'android:label="CropCast"')
           manifest.write_text(text, encoding="utf-8")
           print(text)
+
+          # Switch Android applicationId from com.example.cropcast_mobile to com.cropcast.app
+          for gradle_name in ("android/app/build.gradle.kts", "android/app/build.gradle"):
+              gradle = Path(gradle_name)
+              if gradle.exists():
+                  gtext = gradle.read_text(encoding="utf-8")
+                  gtext, n = re.subn(
+                      r'(applicationId\s*=?\s*")[^"]+(")',
+                      r'\g<1>com.cropcast.app\g<2>',
+                      gtext,
+                  )
+                  assert n >= 1 and 'com.cropcast.app' in gtext, f"Failed to set applicationId in {gradle_name}"
+                  gradle.write_text(gtext, encoding="utf-8")
+                  print(f"Updated applicationId to com.cropcast.app in {gradle_name}")
+                  break
+          else:
+              raise FileNotFoundError("Could not find android/app/build.gradle(.kts)")
           EOF
 
       - name: Install Flutter packages

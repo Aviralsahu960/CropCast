@@ -6,7 +6,7 @@
 class AppConfig {
   static const String defaultApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://10.0.2.2:8000', // Android emulator loopback to laptop localhost
+    defaultValue: 'https://cropcast-8uev.onrender.com',
   );
 
   static const String apiPrefix = '/api/v1';
