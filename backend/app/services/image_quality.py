@@ -18,6 +18,10 @@ MIN_CONTRAST_STD = 18.0
 MAX_ASPECT_RATIO = 2.5
 
 _ISSUE_GUIDANCE: dict[str, tuple[str, str]] = {
+    "no_crop_found": (
+        "No crop or field found. Please point your camera clearly at a standing crop (wheat, corn, or pulses) and take the photo again.",
+        "कोई फसल या खेत नहीं मिला। कृपया कैमरे को खड़ी फसल (गेहूं, मक्का या दलहन) की ओर रखकर दोबारा साफ़ फ़ोटो लें।",
+    ),
     "low_resolution": (
         "Image resolution is too low. Move slightly closer and retake in normal camera mode.",
         "फ़ोटो का रिज़ॉल्यूशन बहुत कम है। सामान्य कैमरा मोड में थोड़ा पास से दोबारा फ़ोटो लें।",
@@ -84,6 +88,17 @@ def decode_image_bytes(raw_bytes: bytes) -> np.ndarray:
     if image is None or image.size == 0:
         raise ImageDecodeError("File is not a valid image (supported: JPEG, PNG, WebP).")
     return image
+
+
+def compute_crop_presence_ratio(raw_bytes: bytes) -> float:
+    """Estimate fraction of pixels with natural crop/foliage/golden-grain colors (HSV)."""
+    image = decode_image_bytes(raw_bytes)
+    hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+    h, s, v = cv2.split(hsv)
+    # Green leaves, yellow-green canopy, golden ripening wheat/corn, warm ochre pods
+    # (S >= 55 avoids dark gray sensor noise on indoor walls/laptops/keyboards)
+    mask = (h >= 14) & (h <= 92) & (s >= 55) & (v >= 35)
+    return float(np.mean(mask))
 
 
 def check_photo_quality(

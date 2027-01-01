@@ -22,7 +22,7 @@ from app.database import engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.routers import advisory as advisory_router  # noqa: E402
 from app.routers import weather as weather_router  # noqa: E402
-from app.services.ml_inference import StagePrediction  # noqa: E402
+from app.services.ml_inference import CropDiseasePrediction, StagePrediction  # noqa: E402
 from app.services.weather import DailyForecast  # noqa: E402
 
 
@@ -72,11 +72,28 @@ def test_otp_crop_guide_local_weather_and_quick_scan(monkeypatch) -> None:
                 stage_probabilities={"growing": 0.05, "nearly_ready": 0.89, "ready": 0.06},
             )
 
+    class FakeDiseasePred:
+        def predict_image_bytes(self, _raw: bytes) -> CropDiseasePrediction:
+            return CropDiseasePrediction(
+                model_status="not_trained_yet",
+                model_version="untrained",
+                class_key=None,
+                detected_crop=None,
+                confidence=None,
+                healthy=None,
+                label_en=None,
+                label_hi=None,
+                advice_en=None,
+                advice_hi=None,
+                top_predictions=[],
+            )
+
     monkeypatch.setattr(weather_router, "fetch_5day_forecast", fake_weather)
     monkeypatch.setattr(weather_router, "reverse_geocode_label", lambda _a, _b: "Sehore, Madhya Pradesh")
     monkeypatch.setattr(advisory_router, "fetch_5day_forecast", fake_weather)
     monkeypatch.setattr(advisory_router, "reverse_geocode_label", lambda _a, _b: "Sehore, Madhya Pradesh")
     monkeypatch.setattr(advisory_router, "_predictor", FakePred())
+    monkeypatch.setattr(advisory_router, "_disease_predictor", FakeDiseasePred())
 
     with TestClient(app) as client:
         # 1. Register with email -> receives OTP metadata
@@ -124,6 +141,29 @@ def test_otp_crop_guide_local_weather_and_quick_scan(monkeypatch) -> None:
             headers=headers,
             json={"location_consent": True, "photo_storage_consent": True},
         )
+        # 4b. Sharp high-contrast non-crop photo (e.g. laptop keyboard/screen) is rejected with no_crop_found
+        rng = np.random.default_rng(7)
+        laptop = np.full((600, 800, 3), (45, 45, 50), dtype=np.uint8)
+        cv2.rectangle(laptop, (80, 40), (720, 340), (215, 215, 220), -1)  # bright gray screen
+        for y in range(380, 560, 40):
+            for x in range(80, 720, 44):
+                cv2.rectangle(laptop, (x, y), (x + 32, y + 26), (160, 160, 170), -1)
+        laptop = np.clip(laptop.astype(np.int16) + rng.integers(-12, 13, laptop.shape), 0, 255).astype(np.uint8)
+        ok_lap, lap_buf = cv2.imencode(".png", laptop)
+        assert ok_lap
+        lap_scan = client.post(
+            "/api/v1/advisory/quick-scan",
+            headers=headers,
+            data={"latitude": "23.20", "longitude": "77.08"},
+            files={"file": ("laptop.png", lap_buf.tobytes(), "image/png")},
+        )
+        assert lap_scan.status_code == 200, lap_scan.text
+        lap_body = lap_scan.json()
+        assert lap_body["status"] == "retake_required"
+        assert lap_body["quality"]["issues"] == ["no_crop_found"]
+        assert "No crop or field found" in lap_body["quality"]["guidance_en"][0]
+        assert client.get("/api/v1/fields", headers=headers).json() == []
+
         scan = client.post(
             "/api/v1/advisory/quick-scan",
             headers=headers,

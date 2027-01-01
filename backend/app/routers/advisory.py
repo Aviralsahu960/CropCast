@@ -22,9 +22,11 @@ from app.models.entities import (
 from app.services.decision_engine import CropStage, decide_advisory
 from app.services.geocoding import reverse_geocode_label
 from app.services.image_quality import (
+    _ISSUE_GUIDANCE,
     ImageDecodeError,
     check_photo_quality,
     compress_image_to_jpeg,
+    compute_crop_presence_ratio,
 )
 from app.services.ml_inference import CropCastPredictor, CropDiseasePredictor
 from app.services.security import get_current_user
@@ -108,6 +110,20 @@ def _load_or_fetch_forecast(field: FieldProfile, db: Session):
         return cached, matched_crop, alerts, summary, True
 
 
+MIN_CROP_COLOR_RATIO = 0.14
+MIN_AUTODETECT_CROP_CONFIDENCE = 0.60
+
+
+def _no_crop_response(quality) -> dict:
+    en, hi = _ISSUE_GUIDANCE["no_crop_found"]
+    q_dict = quality.to_dict()
+    q_dict["passed"] = False
+    q_dict["issues"] = ["no_crop_found"]
+    q_dict["guidance_en"] = [en]
+    q_dict["guidance_hi"] = [hi]
+    return {"status": "retake_required", "quality": q_dict}
+
+
 @router.post("/advisory/quick-scan")
 async def quick_scan_crop_photo(
     file: UploadFile = File(...),
@@ -141,7 +157,10 @@ async def quick_scan_crop_photo(
     if not quality.passed:
         return {"status": "retake_required", "quality": quality.to_dict()}
 
-    location_label = reverse_geocode_label(latitude, longitude)
+    crop_ratio = compute_crop_presence_ratio(raw_bytes)
+    if crop_ratio < MIN_CROP_COLOR_RATIO:
+        return _no_crop_response(quality)
+
     compressed_bytes, _w, _h = compress_image_to_jpeg(raw_bytes, max_side=1280, jpeg_quality=80)
 
     # Auto-detect crop type & any visible disease using the trained 22-class EfficientNet model.
@@ -154,13 +173,18 @@ async def quick_scan_crop_photo(
     elif (
         disease_prediction.model_status == "trained"
         and disease_prediction.detected_crop
-        and (disease_prediction.confidence or 0.0) >= 0.55
+        and (disease_prediction.confidence or 0.0) >= MIN_AUTODETECT_CROP_CONFIDENCE
     ):
         crop_detection_status = "auto_detected"
         effective_crop = disease_prediction.detected_crop
+    elif disease_prediction.model_status == "trained":
+        # Non-crop / ambiguous photo (e.g., laptop, desk, wall): never guess a fake crop or disease.
+        return _no_crop_response(quality)
     else:
         crop_detection_status = "needs_confirmation"
-        effective_crop = disease_prediction.detected_crop or "wheat"
+        effective_crop = "wheat"
+
+    location_label = reverse_geocode_label(latitude, longitude)
 
     # Match an existing quick-scan field near the same coordinates, or create one automatically.
     field = db.scalar(
@@ -335,6 +359,9 @@ async def analyze_field_photo(
             "status": "retake_required",
             "quality": quality.to_dict(),
         }
+
+    if compute_crop_presence_ratio(raw_bytes) < MIN_CROP_COLOR_RATIO:
+        return _no_crop_response(quality)
 
     # Step 2: Compress image for poor connectivity & free-tier storage efficiency (Section 10)
     compressed_bytes, _w, _h = compress_image_to_jpeg(raw_bytes, max_side=1280, jpeg_quality=80)
