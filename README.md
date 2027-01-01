@@ -1,33 +1,44 @@
 <div align="center">
 
-# 🌾 CropCast
+# CropCast
 
 **One clear harvest action from your crop photo and local 5-day forecast.**
 
 *A collaborative team project combining computer vision, local weather risk scoring, and simple bilingual guidance in **English** and **Hindi**.*
 
 [![Website](https://img.shields.io/badge/Website-Live%20on%20GitHub%20Pages-1e6b38?style=for-the-badge&logo=githubpages&logoColor=white)](https://aviralsahu960.github.io/CropCast/)
-[![Android APK](https://img.shields.io/badge/Android-Download%20v1.1.1-d49b1a?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Aviralsahu960/CropCast/releases/download/v1.1.1/CropCast-v1.1.1.apk)
+[![Android APK](https://img.shields.io/badge/Android-Download%20v1.2.0-d49b1a?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Aviralsahu960/CropCast/releases/download/v1.2.0/CropCast-v1.2.0.apk)
 [![Live API](https://img.shields.io/badge/API-Live%20on%20Render-144b27?style=for-the-badge&logo=render&logoColor=white)](https://cropcast-8uev.onrender.com/docs)
-[![License](https://img.shields.io/badge/Cost-100%25%20Free--Tier%20Stack-2e7d32?style=for-the-badge)](#tech-stack)
+[![Cost](https://img.shields.io/badge/Cost-100%25%20Free--Tier%20Stack-2e7d32?style=for-the-badge)](#tech-stack)
 
 </div>
 
 ---
 
-## ✨ What CropCast Does
+## Live Links
 
-CropCast helps farmers decide **harvest, wait, protect, or recheck** using a single clear, explained action card in **English & Hindi**:
-
-- **📸 Photo Quality Check** — OpenCV checks blur, brightness, and resolution, asking for a quick retake in EN/HI when unclear.
-- **🌱 Dual AI Models (ONNX CPU)** — Lightweight EfficientNet models estimate **crop type / disease** and **growth stage / lodging**, running smoothly on free cloud CPU hosting.
-- **🌦️ Local 5-Day Forecast** — Automatic GPS lookup pulls live rain, wind, hail, and storm risk from Open-Meteo for the farmer's exact field.
-- **🧭 Clear Explained Advice** — A deterministic rule engine merges stage, confidence, moisture honesty check, and weather alerts into **one actionable card**.
-- **📖 Crop Study Guide & Diary** — Built-in educational guide for Wheat, Corn, and Pulses plus a dated field photo diary with one-tap deletion.
+| Resource | Link | Description |
+| :--- | :--- | :--- |
+| **Website** | https://aviralsahu960.github.io/CropCast/ | Bilingual landing page, interactive decision preview, and verified APK download |
+| **Android App** | [CropCast-v1.2.0.apk](https://github.com/Aviralsahu960/CropCast/releases/download/v1.2.0/CropCast-v1.2.0.apk) | Direct signed Android installer with animated splash & cloud backend pre-configured |
+| **Live API Docs** | https://cropcast-8uev.onrender.com/docs | Interactive FastAPI documentation hosted on Render |
+| **API Health** | https://cropcast-8uev.onrender.com/health | Live status check for the backend and storage configuration |
 
 ---
 
-## 🔄 How Everything Connects
+## What CropCast Does
+
+CropCast helps farmers decide **harvest, wait, protect, or recheck** using a single clear, explained action card in **English & Hindi**:
+
+- **Photo Quality Check** — OpenCV checks blur, brightness, and resolution, asking for a quick retake in EN/HI when unclear.
+- **Dual AI Models (ONNX CPU)** — Lightweight EfficientNet models estimate **crop type / disease** and **growth stage / lodging**, running smoothly on free cloud CPU hosting.
+- **Local 5-Day Forecast** — Automatic GPS lookup pulls live rain, wind, hail, and storm risk from Open-Meteo for the farmer's exact field.
+- **Clear Explained Advice** — A deterministic rule engine merges stage, confidence, moisture honesty check, and weather alerts into **one actionable card**.
+- **Crop Study Guide & Diary** — Built-in educational guide for Wheat, Corn, and Pulses plus a dated field photo diary with one-tap deletion.
+
+---
+
+## How Everything Connects
 
 ```mermaid
 flowchart LR
@@ -43,7 +54,7 @@ flowchart LR
 
 ---
 
-## 🌾 Supported Initial Crops
+## Supported Initial Crops
 
 | Crop | Hindi | Rain Alert | Wind Alert | Primary Protection Goal |
 | :--- | :--- | :---: | :---: | :--- |
@@ -55,12 +66,12 @@ flowchart LR
 
 ---
 
-## 🧰 Tech Stack
+## Tech Stack
 
 | Layer | Technology | Hosting |
 | :--- | :--- | :--- |
 | **Mobile App** | Flutter (Android `.apk`, EN/HI, GPS, Camera) | GitHub Releases (free) |
-| **Download Page** | HTML5 / CSS3 / Canvas 3D-style Nature UI | GitHub Pages (free) |
+| **Download Page** | HTML5 / CSS3 / Canvas Nature UI | GitHub Pages (free) |
 | **Backend API** | FastAPI (Python 3.12), SQLAlchemy 2.0 | Render Docker (free) |
 | **ML Inference** | ONNX Runtime CPU (EfficientNet-B0 models) | Bundled in Docker |
 | **ML Training** | PyTorch + CUDA AMP (offline local training) | Local GPU |
@@ -69,7 +80,7 @@ flowchart LR
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
 
 ```text
 CropCast/
@@ -84,7 +95,7 @@ CropCast/
 
 ---
 
-## 🚀 Quick Start (Local Development)
+## Quick Start (Local Development)
 
 ### Backend API
 ```powershell
@@ -109,7 +120,7 @@ Download the latest signed APK directly from **[GitHub Releases](https://github.
 
 ---
 
-## 🛡️ Privacy & Safety Safeguards
+## Privacy & Safety Safeguards
 
 - **Explicit opt-in consent** before accessing GPS location or storing field photos.
 - **Private cloud bucket** with short-lived signed URLs for crop photos.
@@ -121,6 +132,6 @@ Download the latest signed APK directly from **[GitHub Releases](https://github.
 
 <div align="center">
 
-**Built with care by the CropCast Team** 🌱
+**Built with care by the CropCast Team**
 
 </div>
